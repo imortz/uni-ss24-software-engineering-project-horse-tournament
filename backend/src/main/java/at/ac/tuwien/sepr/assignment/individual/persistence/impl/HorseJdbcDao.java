@@ -52,12 +52,17 @@ public class HorseJdbcDao implements HorseDao {
 
   private final JdbcTemplate jdbcTemplate;
   private final NamedParameterJdbcTemplate jdbcNamed;
+  private final SimpleJdbcInsert insertHorse;
+
 
   public HorseJdbcDao(
       NamedParameterJdbcTemplate jdbcNamed,
       JdbcTemplate jdbcTemplate) {
     this.jdbcTemplate = jdbcTemplate;
     this.jdbcNamed = jdbcNamed;
+    this.insertHorse = new SimpleJdbcInsert(jdbcTemplate)
+            .withTableName(TABLE_NAME)
+            .usingGeneratedKeyColumns("id");
   }
 
   @Override
@@ -75,6 +80,30 @@ public class HorseJdbcDao implements HorseDao {
     }
 
     return horses.get(0);
+  }
+
+  @Override
+  public Horse save(HorseDetailDto horse) {
+    LOG.trace("save({})", horse);
+    final Map<String, Object> parameters = new HashMap<>();
+    parameters.put("NAME", horse.name());
+    parameters.put("SEX", horse.sex().toString());
+    parameters.put("DATE_OF_BIRTH", horse.dateOfBirth());
+    parameters.put("HEIGHT", horse.height());
+    parameters.put("WEIGHT", horse.weight());
+    parameters.put("BREED_ID", horse.breed().id());
+
+    var id = insertHorse.executeAndReturnKey(parameters);
+
+    return new Horse()
+            .setId(id.longValue())
+            .setName(horse.name())
+            .setSex(horse.sex())
+            .setDateOfBirth(horse.dateOfBirth())
+            .setHeight(horse.height())
+            .setWeight(horse.weight())
+            .setBreedId(horse.breed().id())
+            ;
   }
 
   @Override

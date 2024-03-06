@@ -81,4 +81,11 @@ public class HorseServiceImpl implements HorseService {
         .collect(Collectors.toUnmodifiableMap(BreedDto::id, Function.identity()));
   }
 
+  @Override
+  public HorseDetailDto save(HorseDetailDto horse) {
+    LOG.trace("save({})", horse);
+    Horse savedHorse = dao.save(horse);
+    var breeds = breedMapForSingleHorse(savedHorse);
+    return mapper.entityToDetailDto(savedHorse, breeds);
+  }
 }

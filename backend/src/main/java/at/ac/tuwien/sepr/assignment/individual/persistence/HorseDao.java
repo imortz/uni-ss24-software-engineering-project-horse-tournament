@@ -43,4 +43,11 @@ public interface HorseDao {
    */
   Horse getById(long id) throws NotFoundException;
 
+  /**
+   * Saves horse to persistent data store
+   *
+   * @param horse the horse which should be saved
+   * @return the saved horse (with its id)
+   */
+  Horse save(HorseDetailDto horse);
 }

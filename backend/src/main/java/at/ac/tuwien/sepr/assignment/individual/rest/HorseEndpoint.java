@@ -60,6 +60,16 @@ public class HorseEndpoint {
     }
   }
 
+  @PostMapping
+  public HorseDetailDto save(@RequestBody HorseDetailDto toSave){
+    LOG.info("POST " + BASE_PATH + "/{}", toSave);
+    LOG.debug("Body of request:\n{}", toSave);
+
+    // TODO: Add validation
+
+    return service.save(toSave);
+  }
+
 
   private void logClientError(HttpStatus status, String message, Exception e) {
     LOG.warn("{} {}: {}: {}", status.value(), message, e.getClass().getSimpleName(), e.getMessage());
