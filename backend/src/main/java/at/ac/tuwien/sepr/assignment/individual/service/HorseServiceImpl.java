@@ -82,8 +82,9 @@ public class HorseServiceImpl implements HorseService {
   }
 
   @Override
-  public HorseDetailDto save(HorseDetailDto horse) {
+  public HorseDetailDto save(HorseDetailDto horse) throws ValidationException {
     LOG.trace("save({})", horse);
+    validator.validateForCreate(horse);
     Horse savedHorse = dao.save(horse);
     var breeds = breedMapForSingleHorse(savedHorse);
     return mapper.entityToDetailDto(savedHorse, breeds);

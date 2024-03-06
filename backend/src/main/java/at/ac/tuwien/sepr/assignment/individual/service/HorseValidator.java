@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.assignment.individual.service;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseDetailDto;
 import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
 import java.lang.invoke.MethodHandles;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
@@ -21,10 +22,54 @@ public class HorseValidator {
       validationErrors.add("No ID given");
     }
 
-    // TODO this is not complete…
+    validateHorse(horse, validationErrors);
+
+    //TODO: Add validation for breed exception
 
     if (!validationErrors.isEmpty()) {
       throw new ValidationException("Validation of horse for update failed", validationErrors);
+    }
+  }
+
+  public void validateForCreate(HorseDetailDto horse) throws ValidationException {
+    LOG.trace("validateForCreate({})", horse);
+    List<String> validationErrors = new ArrayList<>();
+
+    validateHorse(horse, validationErrors);
+
+    if (!validationErrors.isEmpty()) {
+      throw new ValidationException("Validation of horse for creation failed", validationErrors);
+    }
+  }
+
+  private static void validateHorse(HorseDetailDto horse, List<String> validationErrors) {
+    if (horse.name() == null) {
+      validationErrors.add("No name given");
+    }
+    if (horse.sex() == null) {
+      validationErrors.add("No sex given");
+    }
+    if (horse.height() == 0L) {
+      validationErrors.add("No height given");
+    }
+    if (horse.weight() == 0L) {
+      validationErrors.add("No weight given");
+    }
+    if (horse.dateOfBirth() == null) {
+      validationErrors.add("No date of birth given");
+    }
+
+    if (horse.height() <= 0 || horse.height() > 3) {
+      validationErrors.add("Horse height must be in range 0 to 3 meter");
+    }
+    if (horse.weight() <= 0 || horse.weight() > 2000) {
+      validationErrors.add("Horse weight must be in range 0 to 2000 kg");
+    }
+
+    // TODO: Add breed check
+
+    if (horse.dateOfBirth() != null && !LocalDate.now().isAfter(horse.dateOfBirth())) {
+      validationErrors.add("Horse date of birth must be a day in the past");
     }
   }
 

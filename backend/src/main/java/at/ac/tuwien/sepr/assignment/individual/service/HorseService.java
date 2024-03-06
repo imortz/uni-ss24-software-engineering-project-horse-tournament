@@ -45,11 +45,12 @@ public interface HorseService {
    */
   HorseDetailDto getById(long id) throws NotFoundException;
 
+  // TODO: Add comment for exceptions
   /**
    * Saves horse to the persistent data store.
    *
    * @param horse the horse which should be saved
    * @return the saved horse
    */
-  HorseDetailDto save(HorseDetailDto horse);
+  HorseDetailDto save(HorseDetailDto horse) throws ValidationException;
 }

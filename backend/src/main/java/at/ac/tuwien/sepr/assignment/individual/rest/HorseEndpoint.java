@@ -12,7 +12,13 @@ import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
@@ -61,13 +67,19 @@ public class HorseEndpoint {
   }
 
   @PostMapping
-  public HorseDetailDto save(@RequestBody HorseDetailDto toSave){
+  public HorseDetailDto save(@RequestBody HorseDetailDto toSave) {
     LOG.info("POST " + BASE_PATH + "/{}", toSave);
     LOG.debug("Body of request:\n{}", toSave);
 
-    // TODO: Add validation
+    try {
+      return service.save(toSave);
+    } catch (ValidationException e) {
+      // Changing status will not make a difference, Server will always respond 422
+      HttpStatus status = HttpStatus.UNPROCESSABLE_ENTITY;
+      logClientError(status, "Horse to save failed validation", e);
+      throw new ResponseStatusException(status, e.getMessage(), e);
+    }
 
-    return service.save(toSave);
   }
 
 
