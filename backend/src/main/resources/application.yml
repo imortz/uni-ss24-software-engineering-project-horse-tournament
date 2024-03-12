@@ -5,6 +5,10 @@ logging:
     name: ./log/wendys-tournament-management.log
   pattern:
     level: r=%X{r} ip=%X{ip} %5p
+  logback:
+    rollingpolicy:
+      file-name-pattern: ./log/wendys-tournament-management.%d{yyyy-MM-dd}.%i.log
+      max-file-size: 100KB
 spring:
   application:
     name: wendys-tournament-management

@@ -3,7 +3,9 @@
 -- negative IDs are used to not interfere with user-entered data and allow clean deletion of test data
 
 DELETE FROM horse WHERE id < 0;
-DELETE  FROM breed WHERE id < 0;
+SET REFERENTIAL_INTEGRITY FALSE;
+DELETE FROM breed WHERE id < 0;
+SET REFERENTIAL_INTEGRITY TRUE;
 
 INSERT INTO breed (id, name)
 VALUES
