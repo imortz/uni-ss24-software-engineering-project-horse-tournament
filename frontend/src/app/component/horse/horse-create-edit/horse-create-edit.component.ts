@@ -1,8 +1,8 @@
 import {Component, OnInit} from '@angular/core';
 import {NgForm, NgModel} from '@angular/forms';
-import {ActivatedRoute, Router} from '@angular/router';
+import {ActivatedRoute, ParamMap, Router} from '@angular/router';
 import {ToastrService} from 'ngx-toastr';
-import {Observable, of, retry} from 'rxjs';
+import {Observable, of, retry, switchMap} from 'rxjs';
 import {Horse} from 'src/app/dto/horse';
 import {Sex} from 'src/app/dto/sex';
 import {HorseService} from 'src/app/service/horse.service';
@@ -23,48 +23,37 @@ export enum HorseCreateEditMode {
 export class HorseCreateEditComponent implements OnInit {
 
   mode: HorseCreateEditMode = HorseCreateEditMode.create;
-  horse: Horse = {
+  horse : Horse = {
     name: '',
     sex: Sex.female,
-    dateOfBirth: new Date(), // TODO this is bad
-    height: 0, // TODO this is bad
-    weight: 0, // TODO this is bad
+    dateOfBirth: new Date(),
+    height: 0,
+    weight: 0,
   };
 
-  private heightSet: boolean = false;
-  private weightSet: boolean = false;
-  private dateOfBirthSet: boolean = false;
+  isDateSet : boolean = false;
 
   get height(): number | null {
-    return this.heightSet
-      ? this.horse.height
-      : null;
+    return this.horse.height != 0 ? this.horse.height : null;
   }
 
   set height(value: number) {
-    this.heightSet = true;
     this.horse.height = value;
   }
 
   get weight(): number | null {
-    return this.weightSet
-      ? this.horse.weight
-      : null;
+    return this.horse.weight != 0 ? this.horse.weight : null;
   }
 
   set weight(value: number) {
-    this.weightSet = true;
     this.horse.weight = value;
   }
 
   get dateOfBirth(): Date | null {
-    return this.dateOfBirthSet
-      ? this.horse.dateOfBirth
-      : null;
+    return this.isDateSet ? this.horse.dateOfBirth : null;
   }
 
   set dateOfBirth(value: Date) {
-    this.dateOfBirthSet = true;
     this.horse.dateOfBirth = value;
   }
 
@@ -82,6 +71,8 @@ export class HorseCreateEditComponent implements OnInit {
     switch (this.mode) {
       case HorseCreateEditMode.create:
         return 'Create New Horse';
+      case HorseCreateEditMode.edit:
+        return 'Edit Horse';
       default:
         return '?';
     }
@@ -91,6 +82,8 @@ export class HorseCreateEditComponent implements OnInit {
     switch (this.mode) {
       case HorseCreateEditMode.create:
         return 'Create';
+      case HorseCreateEditMode.edit:
+        return 'Update';
       default:
         return '?';
     }
@@ -113,6 +106,8 @@ export class HorseCreateEditComponent implements OnInit {
     switch (this.mode) {
       case HorseCreateEditMode.create:
         return 'created';
+      case HorseCreateEditMode.edit:
+        return 'updated';
       default:
         return '?';
     }
@@ -122,6 +117,15 @@ export class HorseCreateEditComponent implements OnInit {
     this.route.data.subscribe(data => {
       this.mode = data.mode;
     });
+
+    if(this.mode == HorseCreateEditMode.edit)
+      this.route.params.subscribe(params => {
+        this.service.getById(+params['id']).subscribe(horse =>{
+          this.horse = horse;
+          this.isDateSet = true;
+        })
+      })
+
   }
 
   public dynamicCssClassesForInput(input: NgModel): any {
@@ -146,6 +150,9 @@ export class HorseCreateEditComponent implements OnInit {
         case HorseCreateEditMode.create:
           observable = this.service.create(this.horse);
           break;
+        case HorseCreateEditMode.edit:
+          observable = this.service.update(this.horse);
+          break
         default:
           console.error('Unknown HorseCreateEditMode', this.mode);
           return;
@@ -155,9 +162,10 @@ export class HorseCreateEditComponent implements OnInit {
           this.notification.success(`Horse ${this.horse.name} successfully ${this.modeActionFinished}.`);
           this.router.navigate(['/horses']);
         },
-        error: error => {
-          console.error('Error creating horse', error);
-          // TODO show an error message to the user. Include and sensibly present the info from the backend!
+        error: response => {
+          console.error('Error creating horse', response);
+          let errors : Array<string> = response.error.errors;
+          errors.forEach(error => this.notification.error(error))
         }
       });
     }
