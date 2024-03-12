@@ -67,23 +67,16 @@ public class HorseEndpoint {
   }
 
   @PostMapping
-  public HorseDetailDto save(@RequestBody HorseDetailDto toSave) {
+  public HorseDetailDto save(@RequestBody HorseDetailDto toSave) throws ValidationException {
     LOG.info("POST " + BASE_PATH + "/{}", toSave);
     LOG.debug("Body of request:\n{}", toSave);
 
-    try {
-      return service.save(toSave);
-    } catch (ValidationException e) {
-      // Changing status will not make a difference, Server will always respond 422
-      HttpStatus status = HttpStatus.UNPROCESSABLE_ENTITY;
-      logClientError(status, "Horse to save failed validation", e);
-      throw new ResponseStatusException(status, e.getMessage(), e);
-    }
-
+    return service.save(toSave);
   }
 
 
   private void logClientError(HttpStatus status, String message, Exception e) {
     LOG.warn("{} {}: {}: {}", status.value(), message, e.getClass().getSimpleName(), e.getMessage());
   }
+
 }

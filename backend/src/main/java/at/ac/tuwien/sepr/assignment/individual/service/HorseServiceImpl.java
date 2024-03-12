@@ -80,7 +80,6 @@ public class HorseServiceImpl implements HorseService {
     return breedService.findBreedsByIds(horse)
         .collect(Collectors.toUnmodifiableMap(BreedDto::id, Function.identity()));
   }
-
   @Override
   public HorseDetailDto save(HorseDetailDto horse) throws ValidationException {
     LOG.trace("save({})", horse);
