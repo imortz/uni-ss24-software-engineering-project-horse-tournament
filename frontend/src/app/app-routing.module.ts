@@ -10,6 +10,7 @@ const routes: Routes = [
   {path: 'horses', children: [
     {path: '', component: HorseComponent},
     {path: 'create', component: HorseCreateEditComponent, data: {mode: HorseCreateEditMode.create}},
+    {path: 'detail/:id', component: HorseCreateEditComponent, data: {mode: HorseCreateEditMode.show}},
     {path: 'edit/:id', component: HorseCreateEditComponent, data: {mode: HorseCreateEditMode.edit}},
   ]},
   {path: 'tournaments', children: [

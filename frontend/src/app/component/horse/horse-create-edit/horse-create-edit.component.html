@@ -18,6 +18,7 @@
                  name="horseName"
                  placeholder="Horse name"
                  class="form-control"
+                 [disabled]="modeIsShowOnly"
                  [class]="dynamicCssClassesForInput(horseNameModel)"
                  [(ngModel)]="horse.name"
                  #horseNameModel="ngModel"
@@ -46,6 +47,7 @@
                  pattern="\d{4}-\d{2}-\d{2}"
                  placeholder="yyyy-mm-dd"
                  class="form-control"
+                 [disabled]="modeIsShowOnly"
                  [class]="dynamicCssClassesForInput(horseDateOfBirthModel)"
                  [(ngModel)]="dateOfBirth"
                  #horseDateOfBirthModel="ngModel"
@@ -72,6 +74,7 @@
           <select class="form-select"
                   id="horseSex"
                   name="horseSex"
+                  [disabled]="modeIsShowOnly"
                   [(ngModel)]="horse.sex"
                   required
                   >
@@ -95,6 +98,7 @@
             class="col-md-10 col-lg-8"
             textInputClass="form-control"
             valueNeedsToMatchSuggestion="true"
+            [disabled]="modeIsShowOnly"
             [(ngModel)]="horse.breed"
             [formatModel]="formatBreedName"
             [suggestions]="breedSuggestions"
@@ -122,6 +126,7 @@
                  id="horseHeight"
                  name="horseHeight"
                  step="0.01"
+                 [disabled]="modeIsShowOnly"
                  [(ngModel)]="height"
                  required
                  >
@@ -143,6 +148,7 @@
                  id="horseWeight"
                  name="horseWeight"
                  step="1"
+                 [disabled]="modeIsShowOnly"
                  [(ngModel)]="weight"
                  required
                  >
@@ -167,10 +173,16 @@
     <span class="flex-grow-1"></span>
     <button type="submit"
             class="btn btn-primary"
+            *ngIf="modeIsCreate || !modeIsShowOnly"
             [disabled]="!form.valid"
             type="submit"
             >
       {{submitButtonText}}
     </button>
+    <a class="btn btn-primary"
+        *ngIf="modeIsShowOnly"
+        [routerLink]="['/','horses','edit', horse.id]">
+      {{submitButtonText}}
+    </a>
   </div>
 </form>

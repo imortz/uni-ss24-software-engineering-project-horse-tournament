@@ -13,6 +13,7 @@ import {BreedService} from "../../../service/breed.service";
 export enum HorseCreateEditMode {
   create,
   edit,
+  show
 }
 
 @Component({
@@ -36,7 +37,6 @@ export class HorseCreateEditComponent implements OnInit {
   get height(): number | null {
     return this.horse.height != 0 ? this.horse.height : null;
   }
-
   set height(value: number) {
     this.horse.height = value;
   }
@@ -73,6 +73,8 @@ export class HorseCreateEditComponent implements OnInit {
         return 'Create New Horse';
       case HorseCreateEditMode.edit:
         return 'Edit Horse';
+      case HorseCreateEditMode.show:
+        return 'Show horse';
       default:
         return '?';
     }
@@ -84,6 +86,8 @@ export class HorseCreateEditComponent implements OnInit {
         return 'Create';
       case HorseCreateEditMode.edit:
         return 'Update';
+      case HorseCreateEditMode.show:
+        return 'Edit';
       default:
         return '?';
     }
@@ -91,6 +95,10 @@ export class HorseCreateEditComponent implements OnInit {
 
   get modeIsCreate(): boolean {
     return this.mode === HorseCreateEditMode.create;
+  }
+
+  get modeIsShowOnly() : boolean {
+    return this.mode == HorseCreateEditMode.show
   }
 
 
@@ -118,7 +126,7 @@ export class HorseCreateEditComponent implements OnInit {
       this.mode = data.mode;
     });
 
-    if(this.mode == HorseCreateEditMode.edit)
+    if(!this.modeIsCreate)
       this.route.params.subscribe(params => {
         this.service.getById(+params['id']).subscribe(horse =>{
           this.horse = horse;
