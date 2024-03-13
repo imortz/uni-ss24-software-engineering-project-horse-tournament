@@ -76,4 +76,16 @@ export class HorseService {
     );
   }
 
+  /**
+   * Deletes an existing horse from the system
+   *
+   * @param id horse id to be deleted
+   *
+   */
+  delete(id: number): Observable<any> {
+    return this.http.delete<Horse>(
+      `${baseUri}/${id}`
+    )
+  }
+
 }

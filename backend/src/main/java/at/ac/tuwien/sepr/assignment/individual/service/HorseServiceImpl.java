@@ -92,11 +92,9 @@ public class HorseServiceImpl implements HorseService {
   }
 
   @Override
-  public HorseDetailDto delete(long id) throws NotFoundException {
+  public void delete(long id) throws NotFoundException {
     LOG.trace("delete({})", id);
 
-    var horse = getById(id);
-
-    return null;
+    dao.delete(id);
   }
 }

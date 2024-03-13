@@ -2,7 +2,7 @@ import {Component, OnInit} from '@angular/core';
 import {NgForm, NgModel} from '@angular/forms';
 import {ActivatedRoute, ParamMap, Router} from '@angular/router';
 import {ToastrService} from 'ngx-toastr';
-import {Observable, of, retry, switchMap} from 'rxjs';
+import {observable, Observable, of, retry, switchMap} from 'rxjs';
 import {Horse} from 'src/app/dto/horse';
 import {Sex} from 'src/app/dto/sex';
 import {HorseService} from 'src/app/service/horse.service';
@@ -171,12 +171,27 @@ export class HorseCreateEditComponent implements OnInit {
           this.router.navigate(['/horses']);
         },
         error: response => {
-          console.error('Error creating horse', response);
+          console.error('Error updating/creating horse', response);
           let errors : Array<string> = response.error.errors;
           errors.forEach(error => this.notification.error(error))
         }
       });
     }
+  }
+
+  public onDelete(): void{
+    let observable : Observable<any> = this.service.delete(this.horse.id!);
+    observable.subscribe({
+      next: data => {
+        this.notification.success(`Horse ${this.horse.name} successfully deleted.`);
+        this.router.navigate(['/horses'])
+      },
+      error: response => {
+        console.error('Error deleting horse', response);
+        let errors: Array<string> = response.error.errors;
+        errors.forEach(error => this.notification.error(error))
+      }
+    })
   }
 
 }

@@ -39,7 +39,7 @@ public interface HorseDao {
    *
    * @param id the ID of the horse to get
    * @return the horse
-   * @throws NotFoundException if the Horse with the given ID does not exist in the persistent data store
+   * @throws NotFoundException if the horse with the given ID does not exist in the persistent data store
    */
   Horse getById(long id) throws NotFoundException;
 
@@ -50,4 +50,12 @@ public interface HorseDao {
    * @return the saved horse (with its id)
    */
   Horse save(HorseDetailDto horse);
+
+  /**
+   * Deletes horse from persistent data store
+   *
+   * @param id id of to be deleted horse
+   * @throws NotFoundException if the horse with the given ID does not exist in the persistent data store
+   */
+  void delete(long id) throws NotFoundException;
 }

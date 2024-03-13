@@ -48,7 +48,7 @@ export class HorseComponent implements OnInit {
     this.service.search(this.searchParams)
       .subscribe({
         next: data => {
-          this.horses = data;
+          this.horses = data.filter(horse => horse.id != this.horseForDeletion?.id);
         },
         error: error => {
           console.error('Error fetching horses', error);
@@ -71,4 +71,17 @@ export class HorseComponent implements OnInit {
 
   formatBreedName = (name: string) => name; // It is already the breed name, we just have to give a function to the component
 
+  deleteHorse(horse: HorseListDto) {
+    this.service.delete(horse.id!).subscribe({
+      next : data => {
+        this.notification.success(`Horse ${horse.name} successfully deleted.`);
+        this.reloadHorses();
+      },
+      error: response =>{
+        console.error('Error deleting horse', response);
+        let errors: Array<string> = response.error.errors;
+        errors.forEach(error => this.notification.error(error))
+      }
+    })
+  }
 }

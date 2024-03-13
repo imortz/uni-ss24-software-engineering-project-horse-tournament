@@ -55,10 +55,12 @@ public class HorseJdbcDao implements HorseDao {
       + "  , breed_id = ?"
       + " WHERE id = ?";
 
+  private static final String SQL_DELETE = "DELETE FROM " + TABLE_NAME
+          + " WHERE id = ?";
+
   private final JdbcTemplate jdbcTemplate;
   private final NamedParameterJdbcTemplate jdbcNamed;
   private final SimpleJdbcInsert insertHorse;
-
 
   public HorseJdbcDao(
       NamedParameterJdbcTemplate jdbcNamed,
@@ -150,6 +152,15 @@ public class HorseJdbcDao implements HorseDao {
         ;
   }
 
+  @Override
+  public void delete(long id) throws NotFoundException {
+    LOG.trace("delete({})", id);
+
+    int removed = jdbcTemplate.update(SQL_DELETE, id);
+    if (removed == 0) {
+      throw new NotFoundException("Could not delted horse with ID " + id + ", because it does not exist");
+    }
+  }
 
   private Horse mapRow(ResultSet result, int rownum) throws SQLException {
     return new Horse()

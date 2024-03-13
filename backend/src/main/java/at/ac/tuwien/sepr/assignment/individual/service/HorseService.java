@@ -52,15 +52,14 @@ public interface HorseService {
    * @return the saved horse
    * @throws ValidationException if the update data given for the horse is in itself incorrect (no name, name too long …)
    */
-  HorseDetailDto save(HorseDetailDto horse) throws ValidationException;
+  HorseDetailDto save(HorseDetailDto horse) throws ValidationException, ConflictException;
 
 
   /**
    * Deletes horse with id
    *
    * @param id to be deleted horse id
-   * @return deleted horse
    * @throws NotFoundException if horse with id does not exist
    */
-  HorseDetailDto delete(long id) throws NotFoundException;
+  void delete(long id) throws NotFoundException;
 }
