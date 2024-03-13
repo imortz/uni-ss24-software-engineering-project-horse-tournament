@@ -1,0 +1,89 @@
+
+<div class="d-flex flex-row w-auto">
+  <button class="btn btn-primary mr-1" (click)="reloadTournaments()"  aria-label="Reload tournaments">
+    <i class="bi bi-arrow-clockwise"></i>
+    Reload
+  </button>
+  <span style="flex: 1"></span>
+  <a class="btn btn-secondary" routerLink="create" aria-label="New horse">
+    <i class="bi bi-plus-lg"></i>
+    New horse
+  </a>
+</div>
+
+<form class="d-flex flex-row w-auto mb-3">
+  <!-- this button is here, just so that simple submitting of this form
+       to reload the horses, is possible -->
+  <button type="submit" hidden="hidden">submit</button>
+  <div class="flex-grow-1">
+    <label for="searchTournament" class="col-form-label">
+      Name
+    </label>
+    <input type="text" id="searchTournament" name="searchTournamentName"
+           class="form-control"
+    >
+  </div>
+  <div class="ms-1">
+    <label for="searchTournamentStartedEarliest" class="col-form-label">
+      Earliest Start Of Tournament
+    </label>
+    <!-- pattern and placeholder are fallbacks for browser, that use a simple text input for type="date"
+         The date format of the plain HTML date input, in browser that support it is, sadly, not changeable in a cross-browser way
+      -->
+    <input type="date" id="searchTournamentStartedEarliest" name="searchTournamentStartedEarliestName"
+           pattern="\d{4}-\d{2}-\d{2}"
+           placeholder="yyyy-mm-dd"
+           class="form-control"
+    >
+  </div>
+  <div class="ms-1">
+    <label for="searchTournamentEndedLatest" class="col-form-label">
+      Latest End Of Tournament
+    </label>
+    <!-- pattern and placeholder are fallbacks for browser, that use a simple text input for type="date"
+         The date format of the plain HTML date input, in browser that support it is, sadly, not changeable in a cross-browser way
+      -->
+    <input type="date" id="searchTournamentEndedLatest" name="searchTournamentEndedLatestName"
+           pattern="\d{4}-\d{2}-\d{2}"
+           placeholder="yyyy-mm-dd"
+           class="form-control"
+    >
+  </div>
+</form>
+
+<div class="mt-3">
+  <table class="table table-hover">
+    <thead>
+    <tr>
+      <th>Name</th>
+      <th>Sex</th>
+      <th>Start Date</th>
+      <th>End Date</th>
+      <th class="min-width">Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let tournament of tournaments" class="center-td">
+      <td>{{tournament.name}}</td>
+      <td>{{tournament.startDate.toLocaleDateString()}}</td>
+      <td>{{tournament.endDate.toLocaleDateString()}}</td>
+      <td>
+        <div class="btn-group">
+          <a class="btn btn-sm responsive-danger-button"
+             aria-label="Delete horse">
+            <i class="bi bi-trash"></i>
+          </a>
+          <a class="btn btn-sm responsive-info-button"
+             aria-label="Show horse details">
+            <i class="bi bi-info-lg"></i>
+          </a>
+          <a class="btn btn-sm responsive-warning-button"
+             aria-label="Edit horse">
+            <i class="bi bi-pencil"></i>
+          </a>
+        </div>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>

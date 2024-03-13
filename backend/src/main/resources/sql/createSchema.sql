@@ -13,6 +13,14 @@ CREATE TABLE IF NOT EXISTS horse
   date_of_birth DATE NOT NULL,
   height NUMERIC(4,2),
   weight NUMERIC(7,2),
-  // TODO handle optional everywhere
   breed_id BIGINT REFERENCES breed(id)
 );
+
+CREATE TABLE IF NOT EXISTS tournament
+(
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    startDate DATE NOT NULL,
+    endDate DATE NOT NULL,
+    participants BIGINT ARRAY[8] NOT NULL
+)

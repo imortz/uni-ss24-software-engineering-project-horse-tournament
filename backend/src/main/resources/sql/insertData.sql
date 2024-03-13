@@ -5,7 +5,9 @@
 DELETE FROM horse WHERE id < 0;
 SET REFERENTIAL_INTEGRITY FALSE;
 DELETE FROM breed WHERE id < 0;
+DELETE FROM tournament WHERE id < 0;
 SET REFERENTIAL_INTEGRITY TRUE;
+
 
 INSERT INTO breed (id, name)
 VALUES
@@ -66,3 +68,8 @@ VALUES
     (-31, 'Leo', 'MALE', '2017-03-05', 1.70, 720, -8),
     (-32, 'Luna', 'FEMALE', '2018-10-10', 1.62, 670, -19);
 
+
+INSERT INTO tournament (id, name, startDate, endDate, participants)
+VALUES
+    (-1, 'Tournament 1', '2019-08-05', '2019-08-10', ARRAY [-1, -2, -3, -4, -5, -6, -7, -8]),
+    (-2, 'Tournament 2', '2018-10-10', '2018-10-20', ARRAY [-1, -2, -4, -3, -5, -7, -6, -8]);
