@@ -2,10 +2,11 @@
 -- the IDs are hardcoded to enable references between further test data
 -- negative IDs are used to not interfere with user-entered data and allow clean deletion of test data
 
-DELETE FROM horse WHERE id < 0;
 SET REFERENTIAL_INTEGRITY FALSE;
-DELETE FROM breed WHERE id < 0;
 DELETE FROM tournament WHERE id < 0;
+DELETE FROM horse WHERE id < 0;
+DELETE FROM breed WHERE id < 0;
+DELETE FROM tournament_horse WHERE id < 0;
 SET REFERENTIAL_INTEGRITY TRUE;
 
 
@@ -69,7 +70,26 @@ VALUES
     (-32, 'Luna', 'FEMALE', '2018-10-10', 1.62, 670, -19);
 
 
-INSERT INTO tournament (id, name, startDate, endDate, participants)
+INSERT INTO tournament (id, name, start_date, end_date)
 VALUES
-    (-1, 'Tournament 1', '2019-08-05', '2019-08-10', ARRAY [-1, -2, -3, -4, -5, -6, -7, -8]),
-    (-2, 'Tournament 2', '2018-10-10', '2018-10-20', ARRAY [-1, -2, -4, -3, -5, -7, -6, -8]);
+    (-1, 'Tournament 1', '2019-08-05', '2019-08-10'),
+    (-2, 'Tournament 2', '2018-10-10', '2018-10-20');
+
+INSERT INTO tournament_horse (id, horse_id, tournament_id, ranking)
+VALUES
+    (-1, -1, -1, 1),
+    (-2, -2, -1, 2),
+    (-3, -3, -1, 3),
+    (-4, -4, -1, 4),
+    (-5, -5, -1, 5),
+    (-6, -6, -1, 6),
+    (-7, -7, -1, 7),
+    (-8, -8, -1, 8),
+    (-9, -9, -2, 1),
+    (-10, -10, -2, 2),
+    (-11, -11, -2, 3),
+    (-12, -12, -2, 4),
+    (-13, -13, -2, 5),
+    (-14, -14, -2, 6),
+    (-15, -15, -2, 7),
+    (-17, -17, -2, 8);

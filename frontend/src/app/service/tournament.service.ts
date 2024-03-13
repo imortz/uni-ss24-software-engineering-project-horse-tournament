@@ -4,13 +4,10 @@ import {environment} from '../../environments/environment';
 import {map, Observable, tap, throwError} from 'rxjs';
 import {formatIsoDate} from '../util/date-helper';
 import {
-  TournamentCreateDto, TournamentDetailDto, TournamentDetailParticipantDto,
+  TournamentCreateDto, TournamentDetailDto,
   TournamentListDto,
   TournamentSearchParams,
-  TournamentStandingsDto, TournamentStandingsTreeDto
 } from "../dto/tournament";
-import {LegacyMessageIdMigrationSerializer} from "@angular/localize/tools";
-import {HorseListDto} from "../dto/horse";
 const baseUri = environment.backendUrl + '/tournaments';
 
 class ErrorDto {

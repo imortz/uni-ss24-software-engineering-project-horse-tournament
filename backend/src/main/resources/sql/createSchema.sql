@@ -20,7 +20,14 @@ CREATE TABLE IF NOT EXISTS tournament
 (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
-    startDate DATE NOT NULL,
-    endDate DATE NOT NULL,
-    participants BIGINT ARRAY[8] NOT NULL
-)
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS tournament_horse
+(
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  horse_id BIGINT REFERENCES horse(id),
+  tournament_id BIGINT REFERENCES tournament(id),
+  ranking TINYINT
+);

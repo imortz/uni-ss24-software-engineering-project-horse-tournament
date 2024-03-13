@@ -2,6 +2,7 @@ import {Component, OnInit} from "@angular/core";
 import {TournamentListDto, TournamentSearchParams} from "../../dto/tournament";
 import {TournamentService} from "../../service/tournament.service";
 import {ToastrService} from "ngx-toastr";
+import {debounceTime, Subject} from "rxjs";
 
 @Component({
   selector: 'app-tournament',
@@ -13,11 +14,19 @@ export class TournamentComponent{
   searchParams: TournamentSearchParams = {};
   startDate: string | null = null;
   endDate: string | null = null;
+  searchChangedObservable = new Subject<void>();
 
   constructor(
     private service: TournamentService,
     private notification: ToastrService
   ) { }
+
+  ngOnInit(): void {
+    this.reloadTournaments();
+    this.searchChangedObservable
+      .pipe(debounceTime(300))
+      .subscribe({next: () => this.reloadTournaments()});
+  }
 
   public reloadTournaments() {
     console.log("reloadTournaments()")
@@ -44,5 +53,9 @@ export class TournamentComponent{
           this.notification.error(errorMessage, 'Could Not Fetch Tournaments');
         }
       });
+  }
+
+  searchChanged(): void {
+    this.searchChangedObservable.next();
   }
 }

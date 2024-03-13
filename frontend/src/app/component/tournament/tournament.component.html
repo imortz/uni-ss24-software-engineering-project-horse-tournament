@@ -21,11 +21,13 @@
     </label>
     <input type="text" id="searchTournament" name="searchTournamentName"
            class="form-control"
+           [(ngModel)]="searchParams.name"
+           (ngModelChange)="searchChanged()"
     >
   </div>
   <div class="ms-1">
     <label for="searchTournamentStartedEarliest" class="col-form-label">
-      Earliest Start Of Tournament
+      Earliest Start Date
     </label>
     <!-- pattern and placeholder are fallbacks for browser, that use a simple text input for type="date"
          The date format of the plain HTML date input, in browser that support it is, sadly, not changeable in a cross-browser way
@@ -34,11 +36,13 @@
            pattern="\d{4}-\d{2}-\d{2}"
            placeholder="yyyy-mm-dd"
            class="form-control"
+           [(ngModel)]="startDate"
+           (ngModelChange)="searchChanged()"
     >
   </div>
   <div class="ms-1">
     <label for="searchTournamentEndedLatest" class="col-form-label">
-      Latest End Of Tournament
+      Latest End Date
     </label>
     <!-- pattern and placeholder are fallbacks for browser, that use a simple text input for type="date"
          The date format of the plain HTML date input, in browser that support it is, sadly, not changeable in a cross-browser way
@@ -47,6 +51,8 @@
            pattern="\d{4}-\d{2}-\d{2}"
            placeholder="yyyy-mm-dd"
            class="form-control"
+           [(ngModel)]="endDate"
+           (ngModelChange)="searchChanged()"
     >
   </div>
 </form>
@@ -56,7 +62,6 @@
     <thead>
     <tr>
       <th>Name</th>
-      <th>Sex</th>
       <th>Start Date</th>
       <th>End Date</th>
       <th class="min-width">Actions</th>
