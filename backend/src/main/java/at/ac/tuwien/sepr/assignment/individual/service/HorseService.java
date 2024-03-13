@@ -45,12 +45,22 @@ public interface HorseService {
    */
   HorseDetailDto getById(long id) throws NotFoundException;
 
-  // TODO: Add comment for exceptions
   /**
    * Saves horse to the persistent data store.
    *
    * @param horse the horse which should be saved
    * @return the saved horse
+   * @throws ValidationException if the update data given for the horse is in itself incorrect (no name, name too long …)
    */
   HorseDetailDto save(HorseDetailDto horse) throws ValidationException;
+
+
+  /**
+   * Deletes horse with id
+   *
+   * @param id to be deleted horse id
+   * @return deleted horse
+   * @throws NotFoundException if horse with id does not exist
+   */
+  HorseDetailDto delete(long id) throws NotFoundException;
 }

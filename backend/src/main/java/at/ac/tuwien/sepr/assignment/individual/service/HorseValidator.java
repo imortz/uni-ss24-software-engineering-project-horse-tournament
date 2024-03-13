@@ -1,6 +1,8 @@
 package at.ac.tuwien.sepr.assignment.individual.service;
 
+import at.ac.tuwien.sepr.assignment.individual.dto.BreedDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseDetailDto;
+import at.ac.tuwien.sepr.assignment.individual.exception.ConflictException;
 import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDate;
@@ -13,39 +15,21 @@ import org.springframework.stereotype.Component;
 @Component
 public class HorseValidator {
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-
-  public void validateForUpdate(HorseDetailDto horse) throws ValidationException {
-    LOG.trace("validateForUpdate({})", horse);
-    List<String> validationErrors = new ArrayList<>();
-
-    if (horse.id() == null) {
-      validationErrors.add("No ID given");
-    }
-
-    validateHorse(horse, validationErrors);
-
-    //TODO: Add validation for breed exception
-
-    if (!validationErrors.isEmpty()) {
-      throw new ValidationException("Validation of horse for update failed", validationErrors);
-    }
+  private final BreedService breedService;
+  public HorseValidator(BreedService breedService) {
+    this.breedService = breedService;
   }
 
-  public void validateForCreate(HorseDetailDto horse) throws ValidationException {
-    LOG.trace("validateForCreate({})", horse);
+  public void validate(HorseDetailDto horse) throws ValidationException {
+    LOG.trace("validate({})", horse);
     List<String> validationErrors = new ArrayList<>();
 
-    validateHorse(horse, validationErrors);
-
-    if (!validationErrors.isEmpty()) {
-      throw new ValidationException("Validation of horse for creation failed", validationErrors);
-    }
-  }
-
-  private static void validateHorse(HorseDetailDto horse, List<String> validationErrors) {
     if (horse.name() == null) {
       validationErrors.add("No name given");
+    } else if (horse.name().length() > 20) {
+      validationErrors.add("Name for horse is too long. (Max. 20 letters)");
     }
+
     if (horse.sex() == null) {
       validationErrors.add("No sex given");
     }
@@ -66,11 +50,33 @@ public class HorseValidator {
       validationErrors.add("Horse weight must be in range 0 to 2000 kg");
     }
 
-    // TODO: Add breed check
-
     if (horse.dateOfBirth() != null && !LocalDate.now().isAfter(horse.dateOfBirth())) {
       validationErrors.add("Horse date of birth must be a day in the past");
     }
+
+    if (!validationErrors.isEmpty()) {
+      throw new ValidationException("Validation of horse failed", validationErrors);
+    }
+
+  }
+
+
+  public void checkConflicts(HorseDetailDto horse) throws ConflictException {
+    LOG.trace("checkConflicts({})", horse);
+    List<String> conflicts = new ArrayList<>();
+
+    if (horse.breed() != null && !doesBreedExist(horse.breed().id())) {
+      conflicts.add("Breed with ID " + horse.breed().id() + " does not exist");
+    }
+
+    if (!conflicts.isEmpty()) {
+      throw new ConflictException("Conflict check of horse failed", conflicts);
+    }
+
+  }
+
+  private boolean doesBreedExist(long breedId) {
+    return breedService.allBreeds().anyMatch(b -> b.id() == breedId);
   }
 
 }

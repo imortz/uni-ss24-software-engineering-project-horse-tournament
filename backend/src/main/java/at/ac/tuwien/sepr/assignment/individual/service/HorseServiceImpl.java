@@ -20,7 +20,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -57,10 +56,13 @@ public class HorseServiceImpl implements HorseService {
   @Override
   public HorseDetailDto update(HorseDetailDto horse) throws NotFoundException, ValidationException, ConflictException {
     LOG.trace("update({})", horse);
-    validator.validateForUpdate(horse);
+    validator.validate(horse);
+    validator.checkConflicts(horse);
+
     var updatedHorse = dao.update(horse);
-    var breeds = breedMapForSingleHorse(updatedHorse);
-    return mapper.entityToDetailDto(updatedHorse, breeds);
+    var breed = breedMapForSingleHorse(updatedHorse);
+    LOG.trace("{}", breed);
+    return mapper.entityToDetailDto(updatedHorse, breed);
   }
 
 
@@ -71,7 +73,6 @@ public class HorseServiceImpl implements HorseService {
     var breeds = breedMapForSingleHorse(horse);
     return mapper.entityToDetailDto(horse, breeds);
   }
-
   private Map<Long, BreedDto> breedMapForSingleHorse(Horse horse) {
     return breedMapForHorses(Collections.singleton(horse.getBreedId()));
   }
@@ -81,11 +82,21 @@ public class HorseServiceImpl implements HorseService {
         .collect(Collectors.toUnmodifiableMap(BreedDto::id, Function.identity()));
   }
   @Override
-  public HorseDetailDto save(HorseDetailDto horse) throws ValidationException {
+  public HorseDetailDto save(HorseDetailDto horse) throws ValidationException, ConflictException {
     LOG.trace("save({})", horse);
-    validator.validateForCreate(horse);
+    validator.validate(horse);
+    validator.checkConflicts(horse);
     Horse savedHorse = dao.save(horse);
     var breeds = breedMapForSingleHorse(savedHorse);
     return mapper.entityToDetailDto(savedHorse, breeds);
+  }
+
+  @Override
+  public HorseDetailDto delete(long id) throws NotFoundException {
+    LOG.trace("delete({})", id);
+
+    var horse = getById(id);
+
+    return null;
   }
 }
