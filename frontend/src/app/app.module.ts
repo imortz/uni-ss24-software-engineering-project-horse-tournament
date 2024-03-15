@@ -17,6 +17,9 @@ import {TournamentCreateComponent} from './component/tournament/tournament-creat
 import {TournamentStandingsComponent} from './component/tournament/tournament-standings/tournament-standings.component';
 import {TournamentStandingsBranchComponent} from './component/tournament/tournament-standings/tournament-standings-branch/tournament-standings-branch.component';
 import {TournamentComponent} from "./component/tournament/tournament.component";
+import {DateRangePicker} from "./component/date-picker/date-picker.component";
+import {MatFormField, MatLabel} from "@angular/material/form-field";
+import {MatInput} from "@angular/material/input";
 
 @NgModule({
   declarations: [
@@ -27,9 +30,9 @@ import {TournamentComponent} from "./component/tournament/tournament.component";
     AutocompleteComponent,
     ConfirmDeleteDialogComponent,
     TournamentCreateComponent,
-    TournamentComponent,
     TournamentStandingsComponent,
     TournamentStandingsBranchComponent,
+    TournamentComponent,
   ],
   imports: [
     BrowserModule,
@@ -39,8 +42,11 @@ import {TournamentComponent} from "./component/tournament/tournament.component";
     ToastrModule.forRoot(),
     // Needed for Toastr
     BrowserAnimationsModule,
+    DateRangePicker,
+    MatFormField,
+    MatInput,
+    MatLabel
   ],
-  providers: [],
   bootstrap: [AppComponent]
 })
 export class AppModule {

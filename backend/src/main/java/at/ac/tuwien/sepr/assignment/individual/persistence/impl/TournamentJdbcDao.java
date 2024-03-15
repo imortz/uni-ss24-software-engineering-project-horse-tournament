@@ -23,13 +23,15 @@ public class TournamentJdbcDao implements TournamentDao {
 
   private static final String TABLE_NAME = "tournament";
 
-  // TODO: Wrong SQL, has to check if start and end are in the interval of search
   private static final String SQL_SELECT_SEARCH = "SELECT "
       + "t.id as \"id\", t.name as \"name\", t.start_date as \"start_date\", t.end_date as \"end_date\""
       + " FROM " + TABLE_NAME + " t "
       + " WHERE (:name IS NULL OR UPPER(t.name) LIKE UPPER('%'||:name||'%'))"
-      + " AND (:startDate IS NULL OR :startDate <= t.start_date)"
-      + " AND (:endDate IS NULL OR :endDate >= t.end_date)"
+      + " AND ("
+      + ":startDate IS NULL AND :endDate IS NULL"
+      + " OR :startDate IS NOT NULL AND :endDate IS NULL AND :startDate <= t.start_date"
+      + " OR :startDate IS NULL AND :endDate IS NOT NULL AND t.end_date <= :endDate"
+      + " OR :startDate IS NOT NULL AND :endDate IS NOT NULL AND :startDate <= t.end_date AND t.start_date <= :endDate)"
       + " ORDER BY t.start_date desc";
 
   private final JdbcTemplate jdbcTemplate;

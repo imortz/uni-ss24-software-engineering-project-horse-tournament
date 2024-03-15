@@ -1,8 +1,9 @@
-import {Component, OnInit} from "@angular/core";
+import {Component} from "@angular/core";
 import {TournamentListDto, TournamentSearchParams} from "../../dto/tournament";
 import {TournamentService} from "../../service/tournament.service";
 import {ToastrService} from "ngx-toastr";
 import {debounceTime, Subject} from "rxjs";
+
 
 @Component({
   selector: 'app-tournament',
@@ -12,9 +13,33 @@ export class TournamentComponent{
 
   tournaments : TournamentListDto[] = []
   searchParams: TournamentSearchParams = {};
-  startDate: string | null = null;
-  endDate: string | null = null;
+  private _startDate: string | null = null;
+  private _endDate: string | null = null;
   searchChangedObservable = new Subject<void>();
+
+  get endDate(): string | null{
+    return this._endDate;
+  }
+
+  set endDate(date: string){
+    this.searchChanged()
+
+    this._endDate = date;
+  }
+
+  get startDate(): string | null{
+    return this._startDate;
+  }
+
+  set startDate(date: string){
+    this.searchChanged();
+
+    this._startDate = date;
+  }
+
+  private isDateSet(date: string | null){
+    return !(date == null || date === "")
+  }
 
   constructor(
     private service: TournamentService,
@@ -30,16 +55,17 @@ export class TournamentComponent{
 
   public reloadTournaments() {
     console.log("reloadTournaments()")
-    if (this.startDate == null || this.startDate === "") {
+    if (!this.isDateSet(this.startDate)) {
       delete this.searchParams.startDate;
     } else {
-      this.searchParams.startDate = new Date(this.startDate);
+      this.searchParams.startDate = new Date(this.startDate!);
     }
-    if (this.endDate == null || this.endDate === "") {
+    if (!this.isDateSet(this.endDate)) {
       delete this.searchParams.endDate;
     } else {
-      this.searchParams.endDate = new Date(this.endDate);
+      this.searchParams.endDate = new Date(this.endDate!);
     }
+
     this.service.search(this.searchParams)
       .subscribe({
         next: data => {

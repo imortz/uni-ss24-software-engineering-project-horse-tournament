@@ -73,7 +73,10 @@ VALUES
 INSERT INTO tournament (id, name, start_date, end_date)
 VALUES
     (-1, 'Tournament 1', '2019-08-05', '2019-08-10'),
-    (-2, 'Tournament 2', '2018-10-10', '2018-10-20');
+    (-2, 'Tournament 2', '2018-10-10', '2018-10-20'),
+    (-3, 'Tournament 3', '2024-03-10', '2024-03-15'),
+    (-4, 'Tournament 4', '2024-03-15', '2024-03-18'),
+    (-5, 'Tournament 5', '2024-04-01', '2024-04-10');
 
 INSERT INTO tournament_horse (id, horse_id, tournament_id, ranking)
 VALUES

@@ -16,44 +16,13 @@
        to reload the horses, is possible -->
   <button type="submit" hidden="hidden">submit</button>
   <div class="flex-grow-1">
-    <label for="searchTournament" class="col-form-label">
-      Name
-    </label>
-    <input type="text" id="searchTournament" name="searchTournamentName"
-           class="form-control"
-           [(ngModel)]="searchParams.name"
-           (ngModelChange)="searchChanged()"
-    >
+    <mat-form-field style="width: 100%" class="mt-1">
+      <mat-label>Name</mat-label>
+      <input matInput [(ngModel)]="searchParams.name" (ngModelChange)="searchChanged()" name="name">
+    </mat-form-field>
   </div>
   <div class="ms-1">
-    <label for="searchTournamentStartedEarliest" class="col-form-label">
-      Earliest Start Date
-    </label>
-    <!-- pattern and placeholder are fallbacks for browser, that use a simple text input for type="date"
-         The date format of the plain HTML date input, in browser that support it is, sadly, not changeable in a cross-browser way
-      -->
-    <input type="date" id="searchTournamentStartedEarliest" name="searchTournamentStartedEarliestName"
-           pattern="\d{4}-\d{2}-\d{2}"
-           placeholder="yyyy-mm-dd"
-           class="form-control"
-           [(ngModel)]="startDate"
-           (ngModelChange)="searchChanged()"
-    >
-  </div>
-  <div class="ms-1">
-    <label for="searchTournamentEndedLatest" class="col-form-label">
-      Latest End Date
-    </label>
-    <!-- pattern and placeholder are fallbacks for browser, that use a simple text input for type="date"
-         The date format of the plain HTML date input, in browser that support it is, sadly, not changeable in a cross-browser way
-      -->
-    <input type="date" id="searchTournamentEndedLatest" name="searchTournamentEndedLatestName"
-           pattern="\d{4}-\d{2}-\d{2}"
-           placeholder="yyyy-mm-dd"
-           class="form-control"
-           [(ngModel)]="endDate"
-           (ngModelChange)="searchChanged()"
-    >
+    <date-range-picker [(startDate)]="startDate" [(endDate)]="endDate" />
   </div>
 </form>
 
