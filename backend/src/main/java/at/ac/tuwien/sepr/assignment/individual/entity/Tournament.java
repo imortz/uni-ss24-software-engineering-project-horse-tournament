@@ -8,6 +8,8 @@ public class Tournament {
   private LocalDate startDate;
   private LocalDate endDate;
 
+  private TournamentParticipant[] participants = null;
+
   public Tournament(Long id, String name, LocalDate startDate, LocalDate endDate) {
     this.id = id;
     this.name = name;
@@ -29,5 +31,13 @@ public class Tournament {
 
   public LocalDate getEndDate() {
     return endDate;
+  }
+
+  public TournamentParticipant[] getParticipants() {
+    return participants;
+  }
+
+  public void setParticipants(TournamentParticipant[] participants) {
+    this.participants = participants;
   }
 }

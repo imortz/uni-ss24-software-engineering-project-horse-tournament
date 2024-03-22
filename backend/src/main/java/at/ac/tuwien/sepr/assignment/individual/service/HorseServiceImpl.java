@@ -28,13 +28,11 @@ public class HorseServiceImpl implements HorseService {
   private final HorseDao dao;
   private final HorseMapper mapper;
   private final HorseValidator validator;
-  private final BreedService breedService;
 
-  public HorseServiceImpl(HorseDao dao, HorseMapper mapper, HorseValidator validator, BreedService breedService) {
+  public HorseServiceImpl(HorseDao dao, HorseMapper mapper, HorseValidator validator) {
     this.dao = dao;
     this.mapper = mapper;
     this.validator = validator;
-    this.breedService = breedService;
   }
 
   @Override
@@ -46,7 +44,7 @@ public class HorseServiceImpl implements HorseService {
         .filter(Objects::nonNull)
         .collect(Collectors.toUnmodifiableSet());
     // … then get the breeds all at once.
-    var breedsPerId = breedMapForHorses(breeds);
+    var breedsPerId = mapper.breedMapForHorses(breeds);
 
     return horses.stream()
         .map(horse -> mapper.entityToListDto(horse, breedsPerId));
@@ -60,7 +58,7 @@ public class HorseServiceImpl implements HorseService {
     validator.checkConflicts(horse);
 
     var updatedHorse = dao.update(horse);
-    var breed = breedMapForSingleHorse(updatedHorse);
+    var breed = mapper.breedMapForSingleHorse(updatedHorse);
     LOG.trace("{}", breed);
     return mapper.entityToDetailDto(updatedHorse, breed);
   }
@@ -70,24 +68,17 @@ public class HorseServiceImpl implements HorseService {
   public HorseDetailDto getById(long id) throws NotFoundException {
     LOG.trace("details({})", id);
     Horse horse = dao.getById(id);
-    var breeds = breedMapForSingleHorse(horse);
+    var breeds = mapper.breedMapForSingleHorse(horse);
     return mapper.entityToDetailDto(horse, breeds);
   }
-  private Map<Long, BreedDto> breedMapForSingleHorse(Horse horse) {
-    return breedMapForHorses(Collections.singleton(horse.getBreedId()));
-  }
 
-  private Map<Long, BreedDto> breedMapForHorses(Set<Long> horse) {
-    return breedService.findBreedsByIds(horse)
-        .collect(Collectors.toUnmodifiableMap(BreedDto::id, Function.identity()));
-  }
   @Override
   public HorseDetailDto save(HorseDetailDto horse) throws ValidationException, ConflictException {
     LOG.trace("save({})", horse);
     validator.validate(horse);
     validator.checkConflicts(horse);
     Horse savedHorse = dao.save(horse);
-    var breeds = breedMapForSingleHorse(savedHorse);
+    var breeds = mapper.breedMapForSingleHorse(savedHorse);
     return mapper.entityToDetailDto(savedHorse, breeds);
   }
 

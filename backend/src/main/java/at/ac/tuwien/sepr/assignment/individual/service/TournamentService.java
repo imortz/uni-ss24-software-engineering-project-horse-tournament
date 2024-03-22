@@ -1,7 +1,9 @@
 package at.ac.tuwien.sepr.assignment.individual.service;
 
+import at.ac.tuwien.sepr.assignment.individual.dto.TournamentCreateDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.TournamentListDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.TournamentSearchDto;
+import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
 
 import java.util.stream.Stream;
 
@@ -18,4 +20,13 @@ public interface TournamentService {
    * @return the tournaments where the given fields match.
    */
   Stream<TournamentListDto> search(TournamentSearchDto searchParameters);
+
+  /**
+   * Saves tournament to the persistent data store.
+   *
+   * @param tournamentDetailDto the tournament to save
+   * @return the saved tournament.
+   * @throws ValidationException if the data in the tournamentDetailDto is in itself incorrect (no name, name too long …)
+   */
+  TournamentCreateDto save(TournamentCreateDto tournamentDetailDto) throws ValidationException;
 }

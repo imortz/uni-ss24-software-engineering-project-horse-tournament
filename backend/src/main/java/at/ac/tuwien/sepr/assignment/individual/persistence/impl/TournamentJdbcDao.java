@@ -1,20 +1,27 @@
 package at.ac.tuwien.sepr.assignment.individual.persistence.impl;
 
+import at.ac.tuwien.sepr.assignment.individual.dto.TournamentCreateDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.TournamentParticipantDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.TournamentSearchDto;
 import at.ac.tuwien.sepr.assignment.individual.entity.Tournament;
+import at.ac.tuwien.sepr.assignment.individual.entity.TournamentParticipant;
 import at.ac.tuwien.sepr.assignment.individual.persistence.TournamentDao;
+import at.ac.tuwien.sepr.assignment.individual.persistence.TournamentParticipantDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.BeanPropertySqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 
 import java.lang.invoke.MethodHandles;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Types;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.stream.IntStream;
 
 @Repository
 public class TournamentJdbcDao implements TournamentDao {
@@ -36,12 +43,16 @@ public class TournamentJdbcDao implements TournamentDao {
 
   private final JdbcTemplate jdbcTemplate;
   private final NamedParameterJdbcTemplate jdbcNamed;
+  private final SimpleJdbcInsert insertTournament;
 
   public TournamentJdbcDao(
       NamedParameterJdbcTemplate jdbcNamed,
       JdbcTemplate jdbcTemplate) {
     this.jdbcTemplate = jdbcTemplate;
     this.jdbcNamed = jdbcNamed;
+    this.insertTournament = new SimpleJdbcInsert(jdbcTemplate)
+        .withTableName(TABLE_NAME)
+        .usingGeneratedKeyColumns("id");
   }
 
   @Override
@@ -51,6 +62,20 @@ public class TournamentJdbcDao implements TournamentDao {
     var params = new BeanPropertySqlParameterSource(searchParameters);
 
     return jdbcNamed.query(SQL_SELECT_SEARCH, params, this::mapRow);
+  }
+
+  @Override
+  public Tournament save(TournamentCreateDto tournamentDetailDto) {
+    LOG.trace("save({})", tournamentDetailDto);
+
+    final Map<String, Object> parameters = new HashMap<>();
+    parameters.put("NAME", tournamentDetailDto.name());
+    parameters.put("START_DATE", tournamentDetailDto.startDate());
+    parameters.put("END_DATE", tournamentDetailDto.endDate());
+
+    var tournamentId = insertTournament.executeAndReturnKey(parameters);
+
+    return new Tournament(tournamentId.longValue(), tournamentDetailDto.name(), tournamentDetailDto.startDate(), tournamentDetailDto.endDate());
   }
 
   private Tournament mapRow(ResultSet result, int rownum) throws SQLException {

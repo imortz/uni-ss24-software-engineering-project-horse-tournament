@@ -1,13 +1,15 @@
 package at.ac.tuwien.sepr.assignment.individual.rest;
 
-import at.ac.tuwien.sepr.assignment.individual.dto.HorseListDto;
-import at.ac.tuwien.sepr.assignment.individual.dto.HorseSearchDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.TournamentCreateDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.TournamentListDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.TournamentSearchDto;
+import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
 import at.ac.tuwien.sepr.assignment.individual.service.TournamentService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -28,9 +30,16 @@ public class TournamentEndpoint {
   }
 
   @GetMapping
-  public Stream<TournamentListDto> searchHorses(TournamentSearchDto searchParameters) {
+  public Stream<TournamentListDto> searchTournaments(TournamentSearchDto searchParameters) {
     LOG.info("GET " + BASE_PATH);
     LOG.debug("request parameters: {}", searchParameters);
     return service.search(searchParameters);
+  }
+
+  @PostMapping
+  public TournamentCreateDto create(@RequestBody TournamentCreateDto tournamentDetailDto) throws ValidationException {
+    LOG.info("POST " + BASE_PATH);
+    LOG.debug("request parameters: {}", tournamentDetailDto);
+    return this.service.save(tournamentDetailDto);
   }
 }

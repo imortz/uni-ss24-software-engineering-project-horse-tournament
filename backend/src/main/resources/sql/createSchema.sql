@@ -29,5 +29,6 @@ CREATE TABLE IF NOT EXISTS tournament_horse
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   horse_id BIGINT REFERENCES horse(id),
   tournament_id BIGINT REFERENCES tournament(id),
-  ranking TINYINT
+  entry_number TINYINT,
+  round_reached TINYINT
 );

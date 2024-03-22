@@ -7,4 +7,13 @@ public record HorseSelectionDto(
     String name,
     LocalDate dateOfBirth
 ) {
+
+  @Override
+  public String toString() {
+    return "HorseSelectionDto{"
+        + "id=" + id
+        + ", name='" + name + '\''
+        + ", dateOfBirth=" + dateOfBirth
+        + '}';
+  }
 }

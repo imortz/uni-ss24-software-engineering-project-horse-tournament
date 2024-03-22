@@ -51,6 +51,7 @@ public interface HorseService {
    * @param horse the horse which should be saved
    * @return the saved horse
    * @throws ValidationException if the update data given for the horse is in itself incorrect (no name, name too long …)
+   * @throws ConflictException if the breed does not exist in the data store
    */
   HorseDetailDto save(HorseDetailDto horse) throws ValidationException, ConflictException;
 

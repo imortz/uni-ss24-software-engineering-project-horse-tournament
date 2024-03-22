@@ -3,11 +3,18 @@ package at.ac.tuwien.sepr.assignment.individual.mapper;
 import at.ac.tuwien.sepr.assignment.individual.dto.BreedDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseDetailDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseListDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.HorseSelectionDto;
 import at.ac.tuwien.sepr.assignment.individual.entity.Horse;
 import at.ac.tuwien.sepr.assignment.individual.exception.FatalException;
 import java.lang.invoke.MethodHandles;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import at.ac.tuwien.sepr.assignment.individual.service.BreedService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -15,6 +22,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class HorseMapper {
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+
+  private BreedService service;
+  public HorseMapper(BreedService service) {
+    this.service = service;
+  }
+
 
   /**
    * Convert a horse entity object to a {@link HorseListDto}.
@@ -63,6 +76,26 @@ public class HorseMapper {
     );
   }
 
+  /**
+   * Convert a horse entity object to a {@link HorseSelectionDto}.
+   * The given map of breeds needs to contain the breed of {@code horse}.
+   *
+   * @param horse the horse to convert
+   * @return the converted {@link HorseSelectionDto}
+   */
+  public HorseSelectionDto entityToSelectionDto(Horse horse) {
+    LOG.trace("entityToSelectionDto({})", horse);
+    if (horse == null) {
+      return null;
+    }
+
+    return new HorseSelectionDto(
+        horse.getId(),
+        horse.getName(),
+        horse.getDateOfBirth()
+    );
+  }
+
   private BreedDto breedFromMap(Horse horse, Map<Long, BreedDto> map) {
     var breedId = horse.getBreedId();
     if (breedId == null) {
@@ -73,4 +106,14 @@ public class HorseMapper {
               "Saved horse with id " + horse.getId() + " refers to non-existing breed with id " + breedId));
     }
   }
+
+  public Map<Long, BreedDto> breedMapForSingleHorse(Horse horse) {
+    return breedMapForHorses(Collections.singleton(horse.getBreedId()));
+  }
+
+  public Map<Long, BreedDto> breedMapForHorses(Set<Long> horse) {
+    return service.findBreedsByIds(horse)
+        .collect(Collectors.toUnmodifiableMap(BreedDto::id, Function.identity()));
+  }
+
 }
