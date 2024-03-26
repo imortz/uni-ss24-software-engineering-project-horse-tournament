@@ -6,7 +6,7 @@ import {formatIsoDate} from '../util/date-helper';
 import {
   TournamentCreateDto, TournamentDetailDto,
   TournamentListDto,
-  TournamentSearchParams,
+  TournamentSearchParams, TournamentStandingsDto,
 } from "../dto/tournament";
 const baseUri = environment.backendUrl + '/tournaments';
 
@@ -51,6 +51,7 @@ export class TournamentService {
       })));
   }
 
-
-
+  getById(number: number) : Observable<TournamentStandingsDto> {
+    return this.http.get<TournamentStandingsDto>(`${baseUri}/${number}`);
+  }
 }

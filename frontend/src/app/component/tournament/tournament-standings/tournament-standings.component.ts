@@ -25,7 +25,12 @@ export class TournamentStandingsComponent implements OnInit {
   }
 
   public ngOnInit() {
-    // TODO to be implemented.
+      this.route.params.subscribe(params => {
+        this.service.getById(+params['id']).subscribe(standings =>{
+          this.standings = standings;
+        })
+      })
+
   }
 
   public submit(form: NgForm) {

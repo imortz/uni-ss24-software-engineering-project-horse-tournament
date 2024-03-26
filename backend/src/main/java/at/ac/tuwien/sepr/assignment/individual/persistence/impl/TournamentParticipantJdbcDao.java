@@ -1,7 +1,6 @@
 package at.ac.tuwien.sepr.assignment.individual.persistence.impl;
 
-import at.ac.tuwien.sepr.assignment.individual.dto.TournamentParticipantDto;
-import at.ac.tuwien.sepr.assignment.individual.entity.Tournament;
+import at.ac.tuwien.sepr.assignment.individual.dto.TournamentParticipantDetailDto;
 import at.ac.tuwien.sepr.assignment.individual.entity.TournamentParticipant;
 import at.ac.tuwien.sepr.assignment.individual.persistence.TournamentParticipantDao;
 import org.slf4j.Logger;
@@ -12,13 +11,19 @@ import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 
 import java.lang.invoke.MethodHandles;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
 @Repository
 public class TournamentParticipantJdbcDao implements TournamentParticipantDao {
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-  private static final String TABLE_NAME = "tournament_horse";
+  public static final String TABLE_NAME = "tournament_horse";
+
+  private static final String SQL_SEARCH_BY_TOURNAMENT_ID = "SELECT * FROM " + TABLE_NAME
+      + " WHERE tournament_id = ?";
 
   private final JdbcTemplate jdbcTemplate;
   private final NamedParameterJdbcTemplate jdbcNamed;
@@ -36,7 +41,7 @@ public class TournamentParticipantJdbcDao implements TournamentParticipantDao {
 
 
   @Override
-  public TournamentParticipant save(TournamentParticipantDto tournamentParticipant) {
+  public TournamentParticipant save(TournamentParticipantDetailDto tournamentParticipant) {
     LOG.trace("save({})", tournamentParticipant);
 
     final Map<String, Object> parameters = new HashMap<>();
@@ -50,4 +55,21 @@ public class TournamentParticipantJdbcDao implements TournamentParticipantDao {
     return new TournamentParticipant(id.longValue(), tournamentParticipant.horseId(), tournamentParticipant.name(), tournamentParticipant.dateOfBirth(),
         tournamentParticipant.tournamentId(), tournamentParticipant.entryNumber(), tournamentParticipant.roundReached());
   }
+
+  @Override
+  public Collection<TournamentParticipant> getByTournamentId(long id) {
+    LOG.trace("getByTournamentId({})", id);
+
+    return jdbcTemplate.query(SQL_SEARCH_BY_TOURNAMENT_ID, this::mapRow, id);
+  }
+
+  private TournamentParticipant mapRow(ResultSet result, int rownum) throws SQLException {
+    return new TournamentParticipant(result.getLong("id"),
+        result.getLong("horse_id"),
+        result.getLong("tournament_id"),
+        result.getInt("entry_number"),
+        result.getInt("round_reached"));
+  }
+
+
 }

@@ -1,12 +1,11 @@
 package at.ac.tuwien.sepr.assignment.individual.persistence.impl;
 
 import at.ac.tuwien.sepr.assignment.individual.dto.TournamentCreateDto;
-import at.ac.tuwien.sepr.assignment.individual.dto.TournamentParticipantDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.TournamentSearchDto;
 import at.ac.tuwien.sepr.assignment.individual.entity.Tournament;
-import at.ac.tuwien.sepr.assignment.individual.entity.TournamentParticipant;
+import at.ac.tuwien.sepr.assignment.individual.exception.FatalException;
+import at.ac.tuwien.sepr.assignment.individual.exception.NotFoundException;
 import at.ac.tuwien.sepr.assignment.individual.persistence.TournamentDao;
-import at.ac.tuwien.sepr.assignment.individual.persistence.TournamentParticipantDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -20,8 +19,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.stream.IntStream;
 
 @Repository
 public class TournamentJdbcDao implements TournamentDao {
@@ -40,6 +39,8 @@ public class TournamentJdbcDao implements TournamentDao {
       + " OR :startDate IS NULL AND :endDate IS NOT NULL AND t.end_date <= :endDate"
       + " OR :startDate IS NOT NULL AND :endDate IS NOT NULL AND :startDate <= t.end_date AND t.start_date <= :endDate)"
       + " ORDER BY t.start_date desc";
+
+  private static final String SQL_SELECT_BY_ID = "SELECT * FROM " + TABLE_NAME + " WHERE id = ?";
 
   private final JdbcTemplate jdbcTemplate;
   private final NamedParameterJdbcTemplate jdbcNamed;
@@ -77,6 +78,26 @@ public class TournamentJdbcDao implements TournamentDao {
 
     return new Tournament(tournamentId.longValue(), tournamentDetailDto.name(), tournamentDetailDto.startDate(), tournamentDetailDto.endDate());
   }
+
+  @Override
+  public Tournament getById(long id) throws NotFoundException {
+    LOG.trace("getById({})", id);
+
+    List<Tournament> tournaments;
+    tournaments = jdbcTemplate.query(SQL_SELECT_BY_ID, this::mapRow, id);
+
+    if (tournaments.isEmpty()) {
+      throw new NotFoundException("No tournament with ID %d found".formatted(id));
+    }
+    if (tournaments.size() > 1) {
+      // This should never happen!!
+      throw new FatalException("Too many tournaments with ID %d found".formatted(id));
+    }
+
+    return tournaments.get(0);
+
+  }
+
 
   private Tournament mapRow(ResultSet result, int rownum) throws SQLException {
     return new Tournament(result.getLong("id"),

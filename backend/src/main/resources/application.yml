@@ -1,6 +1,7 @@
 logging:
   level:
     root: INFO
+    at.ac.tuwien.sepr.assignment.individual: TRACE
   file:
     name: ./log/wendys-tournament-management.log
   pattern:
