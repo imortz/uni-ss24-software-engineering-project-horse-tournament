@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.assignment.individual.dto.TournamentListDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.TournamentSearchDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.TournamentStandingsDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.TournamentStandingsTreeDto;
+import at.ac.tuwien.sepr.assignment.individual.exception.ConflictException;
 import at.ac.tuwien.sepr.assignment.individual.exception.NotFoundException;
 import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
 import at.ac.tuwien.sepr.assignment.individual.service.TournamentService;
@@ -13,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -51,5 +53,13 @@ public class TournamentEndpoint {
   public TournamentStandingsDto getById(@PathVariable long id) throws NotFoundException {
     LOG.info("GET " + BASE_PATH + "/{}", id);
     return this.service.getById(id);
+  }
+
+  @PutMapping("{id}")
+  public TournamentStandingsTreeDto update(@PathVariable long id, @RequestBody TournamentStandingsTreeDto standingsTreeDto)
+      throws ValidationException, NotFoundException, ConflictException {
+    LOG.info("PUT " + BASE_PATH + "/{}", id);
+    LOG.debug("request parameters: {}", standingsTreeDto);
+    return this.service.update(id, standingsTreeDto);
   }
 }

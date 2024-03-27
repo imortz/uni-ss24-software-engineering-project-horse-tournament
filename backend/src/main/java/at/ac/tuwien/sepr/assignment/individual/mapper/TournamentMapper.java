@@ -13,7 +13,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.lang.invoke.MethodHandles;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 @Component
 public class TournamentMapper {
@@ -74,38 +76,29 @@ public class TournamentMapper {
     return new TournamentStandingsTreeDto(
         entityToDetail(winner),
         // Build tree recursively
-        buildStandingsTreeFromTournamentHelper(tournament, 2, 0, 8, winner)
+        buildStandingsTreeFromTournamentHelper(tournament, 2, 0, 8)
     );
   }
 
-  private TournamentStandingsTreeDto[] buildStandingsTreeFromTournamentHelper(Tournament tournament, int level, int entryFrom, int entryTo,
-                                                                              TournamentParticipant winner) {
+  private TournamentStandingsTreeDto[] buildStandingsTreeFromTournamentHelper(Tournament tournament, int level, int entryFrom, int entryTo) {
     if (level == -1) {
       return null;
     }
 
     var branches = new TournamentStandingsTreeDto[2];
 
-    var loser = Arrays.stream(tournament.getParticipants())
-        .filter(p -> p.getRoundReached() == level && p.getEntryNumber() > entryFrom && p.getEntryNumber() <= entryTo)
+    int range = (int) Math.pow(2, level);
+    var upper = Arrays.stream(tournament.getParticipants())
+        .filter(p -> p.getRoundReached() == level && p.getEntryNumber() > entryFrom && p.getEntryNumber() <= entryTo - range)
+        .findFirst().orElse(null);
+    var lower = Arrays.stream(tournament.getParticipants())
+        .filter(p -> p.getRoundReached() == level && p.getEntryNumber() > entryFrom + range && p.getEntryNumber() <= entryTo)
         .findFirst().orElse(null);
 
-    if (loser == null) {
-      return null;
-    }
-
-    int range = (int) Math.pow(2, level);
-    if (loser.getEntryNumber() < winner.getEntryNumber()) {
-      branches[0] = new TournamentStandingsTreeDto(entityToDetail(loser),
-          buildStandingsTreeFromTournamentHelper(tournament, level - 1, entryFrom, entryTo - range, loser));
-      branches[1] = new TournamentStandingsTreeDto(entityToDetail(winner),
-          buildStandingsTreeFromTournamentHelper(tournament, level - 1, entryFrom + range, entryTo, winner));
-    } else {
-      branches[0] = new TournamentStandingsTreeDto(entityToDetail(winner),
-          buildStandingsTreeFromTournamentHelper(tournament, level - 1, entryFrom, entryTo - range, winner));
-      branches[1] = new TournamentStandingsTreeDto(entityToDetail(loser),
-          buildStandingsTreeFromTournamentHelper(tournament, level - 1, entryFrom + range, entryTo, loser));
-    }
+    branches[0] = new TournamentStandingsTreeDto(entityToDetail(upper),
+        buildStandingsTreeFromTournamentHelper(tournament, level - 1, entryFrom, entryTo - range));
+    branches[1] = new TournamentStandingsTreeDto(entityToDetail(lower),
+        buildStandingsTreeFromTournamentHelper(tournament, level - 1, entryFrom + range, entryTo));
 
     return branches;
   }
@@ -123,4 +116,33 @@ public class TournamentMapper {
         p.getRoundReached());
   }
 
+  public List<TournamentParticipantDetailDto> standingsTreeDtoToTournamentParticipants(TournamentStandingsTreeDto standingsTreeDto) {
+    List<TournamentParticipantDetailDto> participants = new ArrayList<>();
+    standingsTreeDtoToTournamentParticipantsHelper(3, participants, standingsTreeDto);
+    return participants;
+  }
+
+  private void standingsTreeDtoToTournamentParticipantsHelper(int level, List<TournamentParticipantDetailDto> participants, TournamentStandingsTreeDto node) {
+    var p = node.thisParticipant();
+    if (p != null) {
+      participants.add(node.thisParticipant());
+    }
+
+    if (node.branches() == null) {
+      return;
+    }
+
+    var left = node.branches()[0];
+
+    if (left != null) {
+      standingsTreeDtoToTournamentParticipantsHelper(level - 1, participants, left);
+    }
+
+    var right = node.branches()[1];
+
+    if (right != null) {
+      standingsTreeDtoToTournamentParticipantsHelper(level - 1, participants, right);
+    }
+
+  }
 }

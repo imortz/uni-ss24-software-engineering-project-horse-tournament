@@ -35,6 +35,19 @@ export class TournamentStandingsComponent implements OnInit {
 
   public submit(form: NgForm) {
     // TODO to be implemented.
+    console.log(form)
+    console.log(this.standings)
+
+    this.service.update(this.standings!).subscribe({
+      next: data => {
+        this.standings = data;
+      },
+      error: error => {
+        this.notification.error(this.errorFormatter.format(error), "Error while updating tournament",  {
+          enableHtml: true,
+        })
+      }
+    })
   }
 
   public generateFirstRound() {

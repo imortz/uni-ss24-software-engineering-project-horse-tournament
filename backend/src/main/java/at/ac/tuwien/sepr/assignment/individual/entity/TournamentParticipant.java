@@ -113,4 +113,17 @@ public class TournamentParticipant implements Comparable<TournamentParticipant> 
   public int hashCode() {
     return Objects.hash(id, horseId, name, dateOfBirth, tournamentId, entryNumber, roundReached);
   }
+
+  @Override
+  public String toString() {
+    return "TournamentParticipant{"
+        + "id=" + id
+        + ", horseId=" + horseId
+        + ", name='" + name + '\''
+        + ", dateOfBirth=" + dateOfBirth
+        + ", tournamentId=" + tournamentId
+        + ", entryNumber=" + entryNumber
+        + ", roundReached=" + roundReached
+        + '}';
+  }
 }

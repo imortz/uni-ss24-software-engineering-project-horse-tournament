@@ -8,6 +8,7 @@ import {
   TournamentListDto,
   TournamentSearchParams, TournamentStandingsDto,
 } from "../dto/tournament";
+import {Horse} from "../dto/horse";
 const baseUri = environment.backendUrl + '/tournaments';
 
 class ErrorDto {
@@ -54,4 +55,13 @@ export class TournamentService {
   getById(number: number) : Observable<TournamentStandingsDto> {
     return this.http.get<TournamentStandingsDto>(`${baseUri}/${number}`);
   }
+
+  update(standings: TournamentStandingsDto) : Observable<TournamentStandingsDto> {
+    console.log("update")
+    return this.http.put<TournamentStandingsDto>(
+      `${baseUri}/${standings.id}`,
+      standings.tree
+    )
+  }
+
 }

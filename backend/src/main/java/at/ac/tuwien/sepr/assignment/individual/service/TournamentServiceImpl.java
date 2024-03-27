@@ -5,7 +5,9 @@ import at.ac.tuwien.sepr.assignment.individual.dto.TournamentListDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.TournamentParticipantDetailDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.TournamentSearchDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.TournamentStandingsDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.TournamentStandingsTreeDto;
 import at.ac.tuwien.sepr.assignment.individual.entity.TournamentParticipant;
+import at.ac.tuwien.sepr.assignment.individual.exception.ConflictException;
 import at.ac.tuwien.sepr.assignment.individual.exception.NotFoundException;
 import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
 import at.ac.tuwien.sepr.assignment.individual.mapper.TournamentMapper;
@@ -17,6 +19,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
+import java.sql.Array;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -30,11 +36,15 @@ public class TournamentServiceImpl implements TournamentService {
   private final TournamentParticipantDao participantDao;
   private final HorseDao horseDao;
 
-  public TournamentServiceImpl(TournamentDao tournamentDao, TournamentMapper mapper, TournamentParticipantDao participantDao, HorseDao horseDao) {
+  private final TournamentValidator validator;
+
+  public TournamentServiceImpl(TournamentDao tournamentDao, TournamentMapper mapper, TournamentParticipantDao participantDao, HorseDao horseDao,
+                               TournamentValidator validator) {
     this.dao = tournamentDao;
     this.mapper = mapper;
     this.participantDao = participantDao;
     this.horseDao = horseDao;
+    this.validator = validator;
   }
 
   @Override
@@ -52,7 +62,7 @@ public class TournamentServiceImpl implements TournamentService {
     // Transforms horse selection to participants
     var participantsDtos = IntStream.range(0, tournamentDetailDto.participants().length).mapToObj(i -> {
       var horse = tournamentDetailDto.participants()[i];
-      return new TournamentParticipantDetailDto(null, horse.id(), horse.name(), horse.dateOfBirth(), tournament.getId(), i, 0);
+      return new TournamentParticipantDetailDto(null, horse.id(), horse.name(), horse.dateOfBirth(), tournament.getId(), i + 1, 0);
     });
 
     tournament.setParticipants(
@@ -81,5 +91,18 @@ public class TournamentServiceImpl implements TournamentService {
 
     return mapper.entityToStandingsDto(tournament);
 
+  }
+
+  @Override
+  public TournamentStandingsTreeDto update(long id, TournamentStandingsTreeDto standingsTreeDto)
+      throws ValidationException, NotFoundException, ConflictException {
+    LOG.trace("update({}, {})", id, standingsTreeDto);
+
+    List<TournamentParticipantDetailDto> alteredParticipants = mapper.standingsTreeDtoToTournamentParticipants(standingsTreeDto);
+    LOG.trace("participants: {}", alteredParticipants);
+
+    validator.validate(getById(id).tree(), standingsTreeDto, alteredParticipants);
+
+    return null;
   }
 }
