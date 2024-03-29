@@ -26,21 +26,26 @@ export class TournamentStandingsComponent implements OnInit {
 
   public ngOnInit() {
       this.route.params.subscribe(params => {
-        this.service.getById(+params['id']).subscribe(standings =>{
-          this.standings = standings;
+        this.service.getById(+params['id']).subscribe({
+          next: data => {
+            this.standings = data;
+          },
+          error: error => {
+            this.notification.error(this.errorFormatter.format(error), "Error while loading tournament",  {
+              enableHtml: true,
+            })
+          }
         })
       })
 
   }
 
   public submit(form: NgForm) {
-    // TODO to be implemented.
     console.log(form)
-    console.log(this.standings)
 
     this.service.update(this.standings!).subscribe({
-      next: data => {
-        this.standings = data;
+      complete: () => {
+        this.notification.success("Successfully updated tournament");
       },
       error: error => {
         this.notification.error(this.errorFormatter.format(error), "Error while updating tournament",  {

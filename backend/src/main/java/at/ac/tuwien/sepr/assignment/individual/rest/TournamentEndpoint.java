@@ -11,12 +11,14 @@ import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
 import at.ac.tuwien.sepr.assignment.individual.service.TournamentService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.lang.invoke.MethodHandles;
@@ -43,10 +45,11 @@ public class TournamentEndpoint {
   }
 
   @PostMapping
-  public TournamentCreateDto create(@RequestBody TournamentCreateDto tournamentDetailDto) throws ValidationException {
+  @ResponseStatus(HttpStatus.CREATED)
+  public void create(@RequestBody TournamentCreateDto tournamentCreatDto) throws ValidationException {
     LOG.info("POST " + BASE_PATH);
-    LOG.debug("request parameters: {}", tournamentDetailDto);
-    return this.service.save(tournamentDetailDto);
+    LOG.debug("request parameters: {}", tournamentCreatDto);
+    this.service.save(tournamentCreatDto);
   }
 
   @GetMapping("{id}")
@@ -55,11 +58,12 @@ public class TournamentEndpoint {
     return this.service.getById(id);
   }
 
-  @PutMapping("{id}")
-  public TournamentStandingsTreeDto update(@PathVariable long id, @RequestBody TournamentStandingsTreeDto standingsTreeDto)
-      throws ValidationException, NotFoundException, ConflictException {
-    LOG.info("PUT " + BASE_PATH + "/{}", id);
-    LOG.debug("request parameters: {}", standingsTreeDto);
-    return this.service.update(id, standingsTreeDto);
+  @PutMapping
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void update(@RequestBody TournamentStandingsDto standingsDto)
+      throws ValidationException, NotFoundException {
+    LOG.info("PUT " + BASE_PATH);
+    LOG.debug("request parameters: {}", standingsDto);
+    this.service.update(standingsDto);
   }
 }

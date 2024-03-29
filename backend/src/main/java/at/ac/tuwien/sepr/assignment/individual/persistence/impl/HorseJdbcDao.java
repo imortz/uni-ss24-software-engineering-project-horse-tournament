@@ -158,7 +158,7 @@ public class HorseJdbcDao implements HorseDao {
 
     int removed = jdbcTemplate.update(SQL_DELETE, id);
     if (removed == 0) {
-      throw new NotFoundException("Could not delted horse with ID " + id + ", because it does not exist");
+      throw new NotFoundException("Could not delete horse with ID " + id + ", because it does not exist");
     }
   }
 

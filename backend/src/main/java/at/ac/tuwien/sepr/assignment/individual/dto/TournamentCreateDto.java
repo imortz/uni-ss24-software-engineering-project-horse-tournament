@@ -17,7 +17,7 @@ public record TournamentCreateDto(
 
   @Override
   public String toString() {
-    return "TournamentDetailDto{"
+    return "TournamentCreateDto{"
         + "id=" + id
         + ", name='" + name + '\''
         + ", startDate=" + startDate

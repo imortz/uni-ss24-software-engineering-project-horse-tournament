@@ -66,17 +66,17 @@ public class TournamentJdbcDao implements TournamentDao {
   }
 
   @Override
-  public Tournament save(TournamentCreateDto tournamentDetailDto) {
-    LOG.trace("save({})", tournamentDetailDto);
+  public Tournament save(TournamentCreateDto tournamentCreateDto) {
+    LOG.trace("save({})", tournamentCreateDto);
 
     final Map<String, Object> parameters = new HashMap<>();
-    parameters.put("NAME", tournamentDetailDto.name());
-    parameters.put("START_DATE", tournamentDetailDto.startDate());
-    parameters.put("END_DATE", tournamentDetailDto.endDate());
+    parameters.put("NAME", tournamentCreateDto.name());
+    parameters.put("START_DATE", tournamentCreateDto.startDate());
+    parameters.put("END_DATE", tournamentCreateDto.endDate());
 
     var tournamentId = insertTournament.executeAndReturnKey(parameters);
 
-    return new Tournament(tournamentId.longValue(), tournamentDetailDto.name(), tournamentDetailDto.startDate(), tournamentDetailDto.endDate());
+    return new Tournament(tournamentId.longValue(), tournamentCreateDto.name(), tournamentCreateDto.startDate(), tournamentCreateDto.endDate());
   }
 
   @Override

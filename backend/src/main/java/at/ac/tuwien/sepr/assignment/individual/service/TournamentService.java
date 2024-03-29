@@ -28,11 +28,10 @@ public interface TournamentService {
   /**
    * Saves tournament to the persistent data store.
    *
-   * @param tournamentDetailDto the tournament to save
-   * @return the saved tournament.
+   * @param tournamentCreateDto the tournament to save
    * @throws ValidationException if the data in the tournamentDetailDto is in itself incorrect (no name, name too long …)
    */
-  TournamentCreateDto save(TournamentCreateDto tournamentDetailDto) throws ValidationException;
+  void save(TournamentCreateDto tournamentCreateDto) throws ValidationException;
 
   /**
    * Returns a tournament with its specific standings
@@ -44,15 +43,12 @@ public interface TournamentService {
   TournamentStandingsDto getById(long id) throws NotFoundException;
 
   /**
-   * Updates standings of tournament with ID
+   * Updates standings of tournament
    *
-   * @param id               id of the tournament to update
-   * @param standingsTreeDto the new standings
-   * @return the updated standings
+   * @param standingsDto the new standings
    * @throws ValidationException if the standings are not valid
    * @throws NotFoundException   if no tournament with id exists in database
-   * @throws ConflictException   if the new standings are in conflict the ones saved in persistent store
-   *                             (e.g. Match was changed, even tough winner was already entered)
    */
-  TournamentStandingsTreeDto update(long id, TournamentStandingsTreeDto standingsTreeDto) throws ValidationException, NotFoundException, ConflictException;
+  void update(TournamentStandingsDto standingsDto) throws ValidationException, NotFoundException;
+
 }

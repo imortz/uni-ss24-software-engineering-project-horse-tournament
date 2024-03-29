@@ -58,4 +58,5 @@ public interface HorseDao {
    * @throws NotFoundException if the horse with the given ID does not exist in the persistent data store
    */
   void delete(long id) throws NotFoundException;
+
 }

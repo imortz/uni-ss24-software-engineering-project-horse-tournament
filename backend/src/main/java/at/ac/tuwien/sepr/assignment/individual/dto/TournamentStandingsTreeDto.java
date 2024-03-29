@@ -1,7 +1,7 @@
 package at.ac.tuwien.sepr.assignment.individual.dto;
 
 public record TournamentStandingsTreeDto(
-    TournamentParticipantDetailDto thisParticipant,
+    StandingDetailDto thisStanding,
     TournamentStandingsTreeDto[] branches
 ) {
 }

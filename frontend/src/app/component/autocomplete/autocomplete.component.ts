@@ -38,7 +38,7 @@ export class AutocompleteComponent<T> implements OnInit, ControlValueAccessor {
   value: T | null = null;
   valueCandidates = new Map<string, T>();
   touched = false;
-  disabled = false;
+  @Input() disabled = false;
   inputChange = new Subject<string>();
 
   constructor() {

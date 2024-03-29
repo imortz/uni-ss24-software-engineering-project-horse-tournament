@@ -56,11 +56,11 @@ export class TournamentService {
     return this.http.get<TournamentStandingsDto>(`${baseUri}/${number}`);
   }
 
-  update(standings: TournamentStandingsDto) : Observable<TournamentStandingsDto> {
+  update(standings: TournamentStandingsDto) : Observable<any> {
     console.log("update")
-    return this.http.put<TournamentStandingsDto>(
-      `${baseUri}/${standings.id}`,
-      standings.tree
+    return this.http.put<any>(
+      `${baseUri}`,
+      standings
     )
   }
 

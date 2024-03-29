@@ -1,13 +1,15 @@
 package at.ac.tuwien.sepr.assignment.individual.mapper;
 
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseSelectionDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.StandingDetailDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.TournamentCreateDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.TournamentListDto;
-import at.ac.tuwien.sepr.assignment.individual.dto.TournamentParticipantDetailDto;
-import at.ac.tuwien.sepr.assignment.individual.dto.TournamentStandingsDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.TournamentParticipantDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.TournamentStandingsTreeDto;
+import at.ac.tuwien.sepr.assignment.individual.entity.Standing;
 import at.ac.tuwien.sepr.assignment.individual.entity.Tournament;
 import at.ac.tuwien.sepr.assignment.individual.entity.TournamentParticipant;
+import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -15,7 +17,10 @@ import org.springframework.stereotype.Component;
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Component
 public class TournamentMapper {
@@ -55,32 +60,26 @@ public class TournamentMapper {
     }
 
     return new TournamentCreateDto(tournament.getId(), tournament.getName(), tournament.getStartDate(), tournament.getEndDate(),
-        Arrays.stream(tournament.getParticipants()).map(this::tournamentParticipantToHorse).toArray(HorseSelectionDto[]::new));
+        Arrays.stream(tournament.getParticipants())
+            .map(p -> new HorseSelectionDto(p.getHorseId(), p.getName(), p.getDateOfBirth()))
+            .toArray(HorseSelectionDto[]::new)
+    );
   }
 
-  public TournamentStandingsDto entityToStandingsDto(Tournament tournament) {
-    LOG.trace("entityToStandingsDto({})", tournament);
-    if (tournament == null) {
-      return null;
-    }
+  public TournamentStandingsTreeDto standingsCollectionToStandingsTreeDto(Collection<Standing> standings) {
+    LOG.trace("standingsCollectionToStandingsTreeDto( {})", standings);
 
-    TournamentStandingsTreeDto tree = buildStandingsTreeFromTournament(tournament);
-
-    return new TournamentStandingsDto(tournament.getId(), tournament.getName(), tournament.getParticipants(), tree);
-  }
-
-  private TournamentStandingsTreeDto buildStandingsTreeFromTournament(Tournament tournament) {
     // tournament winner if exists
-    var winner = Arrays.stream(tournament.getParticipants()).filter(p -> p.getRoundReached() == 3).findFirst().orElse(null);
+    var winner = standings.stream().filter(p -> p.getRoundReached() == 3).findFirst().orElse(null);
 
     return new TournamentStandingsTreeDto(
         entityToDetail(winner),
         // Build tree recursively
-        buildStandingsTreeFromTournamentHelper(tournament, 2, 0, 8)
+        standingsCollectionToStandingsTreeDtoHelper(standings, 2, 0, 8)
     );
   }
 
-  private TournamentStandingsTreeDto[] buildStandingsTreeFromTournamentHelper(Tournament tournament, int level, int entryFrom, int entryTo) {
+  private TournamentStandingsTreeDto[] standingsCollectionToStandingsTreeDtoHelper(Collection<Standing> standings, int level, int entryFrom, int entryTo) {
     if (level == -1) {
       return null;
     }
@@ -88,61 +87,83 @@ public class TournamentMapper {
     var branches = new TournamentStandingsTreeDto[2];
 
     int range = (int) Math.pow(2, level);
-    var upper = Arrays.stream(tournament.getParticipants())
+    var upper = standings.stream()
         .filter(p -> p.getRoundReached() == level && p.getEntryNumber() > entryFrom && p.getEntryNumber() <= entryTo - range)
         .findFirst().orElse(null);
-    var lower = Arrays.stream(tournament.getParticipants())
+    var lower = standings.stream()
         .filter(p -> p.getRoundReached() == level && p.getEntryNumber() > entryFrom + range && p.getEntryNumber() <= entryTo)
         .findFirst().orElse(null);
 
     branches[0] = new TournamentStandingsTreeDto(entityToDetail(upper),
-        buildStandingsTreeFromTournamentHelper(tournament, level - 1, entryFrom, entryTo - range));
+        standingsCollectionToStandingsTreeDtoHelper(standings, level - 1, entryFrom, entryTo - range));
     branches[1] = new TournamentStandingsTreeDto(entityToDetail(lower),
-        buildStandingsTreeFromTournamentHelper(tournament, level - 1, entryFrom + range, entryTo));
+        standingsCollectionToStandingsTreeDtoHelper(standings, level - 1, entryFrom + range, entryTo));
 
     return branches;
   }
 
-  private HorseSelectionDto tournamentParticipantToHorse(TournamentParticipant tournamentParticipant) {
-    return new HorseSelectionDto(tournamentParticipant.getHorseId(), tournamentParticipant.getName(), tournamentParticipant.getDateOfBirth());
+  public StandingDetailDto entityToDetail(Standing s) {
+    if (s == null) {
+      return null;
+    }
+
+    return new StandingDetailDto(entityToDetail(s.getParticipant()), s.getEntryNumber(),
+        s.getRoundReached());
   }
 
-  private TournamentParticipantDetailDto entityToDetail(TournamentParticipant p) {
+  public TournamentParticipantDto entityToDetail(TournamentParticipant p) {
     if (p == null) {
       return null;
     }
 
-    return new TournamentParticipantDetailDto(p.getId(), p.getHorseId(), p.getName(), p.getDateOfBirth(), p.getTournamentId(), p.getEntryNumber(),
-        p.getRoundReached());
+    return new TournamentParticipantDto(p.getHorseId(), p.getName(), p.getDateOfBirth(), p.getTournamentId());
   }
 
-  public List<TournamentParticipantDetailDto> standingsTreeDtoToTournamentParticipants(TournamentStandingsTreeDto standingsTreeDto) {
-    List<TournamentParticipantDetailDto> participants = new ArrayList<>();
-    standingsTreeDtoToTournamentParticipantsHelper(3, participants, standingsTreeDto);
+
+  public Collection<StandingDetailDto> standingsTreeDtoToStandingsCollection(TournamentStandingsTreeDto standingsTreeDto, List<String> validationErrors) {
+    List<StandingDetailDto> participants = new ArrayList<>();
+
+    standingsTreeDtoToTournamentParticipantsHelper(3, participants, standingsTreeDto, 1, new HashMap<>(), validationErrors);
+
     return participants;
   }
 
-  private void standingsTreeDtoToTournamentParticipantsHelper(int level, List<TournamentParticipantDetailDto> participants, TournamentStandingsTreeDto node) {
-    var p = node.thisParticipant();
-    if (p != null) {
-      participants.add(node.thisParticipant());
-    }
+  private void standingsTreeDtoToTournamentParticipantsHelper(int level, List<StandingDetailDto> participants, TournamentStandingsTreeDto node, int number,
+                                                              Map<Long, Integer> horseToEntryNumber, List<String> validationErrors) {
+    var s = node.thisStanding();
 
-    if (node.branches() == null) {
-      return;
-    }
+    int range = (int) Math.pow(2, level - 1);
 
-    var left = node.branches()[0];
+    var left = node.branches() != null ? node.branches()[0] : null;
 
     if (left != null) {
-      standingsTreeDtoToTournamentParticipantsHelper(level - 1, participants, left);
+      standingsTreeDtoToTournamentParticipantsHelper(level - 1, participants, left, number, horseToEntryNumber, validationErrors);
     }
 
-    var right = node.branches()[1];
+    var right = node.branches() != null ? node.branches()[1] : null;
 
     if (right != null) {
-      standingsTreeDtoToTournamentParticipantsHelper(level - 1, participants, right);
+      standingsTreeDtoToTournamentParticipantsHelper(level - 1, participants, right, number + range, horseToEntryNumber, validationErrors);
     }
 
+    if (s != null) {
+
+      if (node.branches() == null) {
+        // first round
+
+        if (horseToEntryNumber.containsKey(s.participant().horseId())) {
+          validationErrors.add(
+              "Participant %s with entry number %d is already present in tournament. The first occurrence is at entry number %d"
+                  .formatted(s.participant().name(), number, horseToEntryNumber.get(s.participant().horseId())));
+        } else {
+          horseToEntryNumber.put(s.participant().horseId(), number);
+        }
+      }
+
+      var entryNumber = horseToEntryNumber.get(s.participant().horseId());
+      LOG.trace("Add: {}, {}, {}", s.participant(), entryNumber, level);
+
+      participants.add(new StandingDetailDto(s.participant(), entryNumber, level));
+    }
   }
 }
