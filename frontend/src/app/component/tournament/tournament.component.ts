@@ -7,6 +7,7 @@ import {debounceTime, Subject} from "rxjs";
 
 @Component({
   selector: 'app-tournament',
+  styleUrls: ['./tournament.component.scss'],
   templateUrl: './tournament.component.html',
 })
 export class TournamentComponent{

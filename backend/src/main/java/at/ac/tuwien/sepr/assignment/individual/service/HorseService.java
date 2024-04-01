@@ -61,6 +61,7 @@ public interface HorseService {
    *
    * @param id to be deleted horse id
    * @throws NotFoundException if horse with id does not exist
+   * @throws ConflictException if horse is already participating in a tournament
    */
-  void delete(long id) throws NotFoundException;
+  void delete(long id) throws NotFoundException, ConflictException;
 }

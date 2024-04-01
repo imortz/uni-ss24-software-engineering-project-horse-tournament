@@ -87,7 +87,7 @@ public class StandingJdbcDao implements StandingDao {
 
     BeanPropertySqlParameterSource params = new BeanPropertySqlParameterSource(new StandingSearchDto(id, from, to));
 
-    LOG.trace(params.toString());
+    LOG.trace("params: {}", params);
 
     return jdbcNamed.query(SQL_LIMITED_SEARCH_STANDINGS_BY_TOURNAMENT_ID, params, this::mapRow);
   }

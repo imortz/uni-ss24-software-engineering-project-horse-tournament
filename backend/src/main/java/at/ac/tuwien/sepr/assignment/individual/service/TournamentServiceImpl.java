@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.assignment.individual.dto.ParticipantCreateDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.ParticipantDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.TournamentSearchDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.TournamentStandingsDto;
+import at.ac.tuwien.sepr.assignment.individual.entity.Participant;
 import at.ac.tuwien.sepr.assignment.individual.entity.Standing;
 import at.ac.tuwien.sepr.assignment.individual.exception.NotFoundException;
 import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
@@ -127,16 +128,23 @@ public class TournamentServiceImpl implements TournamentService {
         .collect(Collectors.groupingBy(AbstractMap.SimpleEntry::getKey, Collectors.summingInt(AbstractMap.SimpleEntry::getValue)));
 
     // Ranked by names
-    var sortedRanking = ranking.entrySet().stream().sorted(
+    var sortedRanking = new ArrayList<>(ranking.entrySet().stream().sorted(
         // Sort descending by points and names
         Comparator.comparingInt((Map.Entry<String, Integer> e) -> e.getValue())
             .reversed()
             .thenComparing(Map.Entry::getKey)
-    ).map(Map.Entry::getKey).toList();
+    ).map(Map.Entry::getKey).toList());
 
+    var participants = participantDao.getAllByTournamentId(id).stream().sorted(Comparator.comparing(Participant::getName)).toList();
+
+    // Add participants to ranking which have never been in a tournament in the past 12 months
+    for (var p : participants) {
+      if (!sortedRanking.contains(p.getName())) {
+        sortedRanking.addLast(p.getName());
+      }
+    }
 
     Collection<Standing> standingsCollection = new ArrayList<>();
-    var participants = participantDao.getAllByTournamentId(id);
     // Create standings from position in sorted ranking list
     for (var p : participants) {
       var nameIndex = sortedRanking.indexOf(p.getName()) + 1;
@@ -151,13 +159,13 @@ public class TournamentServiceImpl implements TournamentService {
         case 7 -> 4;
         default ->
           // case 8
-            2;
+          2;
       };
 
       standingsCollection.add(new Standing(p, entryNumber, 0));
     }
 
-    LOG.trace(sortedRanking.toString());
+    LOG.trace("Ranking by names: " + sortedRanking);
 
     return new TournamentStandingsDto(tournament.getId(), tournament.getName(),
         participants.stream().map(mapper::entityToDetail)

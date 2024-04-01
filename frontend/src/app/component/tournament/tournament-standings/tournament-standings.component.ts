@@ -1,5 +1,5 @@
 import {Component, OnInit} from '@angular/core';
-import {TournamentStandingsDto} from "../../../dto/tournament";
+import {TournamentStandingsDto, TournamentStandingsTreeDto} from "../../../dto/tournament";
 import {TournamentService} from "../../../service/tournament.service";
 import {ActivatedRoute} from "@angular/router";
 import {NgForm} from "@angular/forms";
@@ -23,6 +23,7 @@ export class TournamentStandingsComponent implements OnInit {
     private location: Location,
   ) {
   }
+
 
   public ngOnInit() {
       this.route.params.subscribe(params => {
@@ -59,10 +60,16 @@ export class TournamentStandingsComponent implements OnInit {
     if(!this.standings)
       return;
 
+    if(this.hasStandings(this.standings.tree)){
+      this.notification.warning("Standings are not empty. First round matches can not be generated")
+      return;
+    }
+
+
     this.service.getFirstRoundStandings(this.standings?.id).subscribe({
       next: data => {
         this.standings = data;
-        this.notification.success("Successfully generated standings of first round");
+        this.notification.success("Successfully generated first round matches");
       },
       error: error => {
         this.notification.error(this.errorFormatter.format(error), "Error while generating first rounds", {
@@ -70,5 +77,22 @@ export class TournamentStandingsComponent implements OnInit {
         })
       }
     })
+  }
+
+
+  private hasStandings(node: TournamentStandingsTreeDto) : boolean {
+    if(node.thisParticipant !== null) return true;
+
+    if(node.branches! == null) return false;
+
+    if (node.branches![0] != null){
+      if(this.hasStandings(node.branches![0])) return true;
+    }
+
+    if (node.branches![1] != null){
+      if(this.hasStandings(node.branches![1])) return true;
+    }
+
+    return false;
   }
 }

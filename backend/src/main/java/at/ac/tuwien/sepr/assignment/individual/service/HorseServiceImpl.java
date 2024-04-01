@@ -83,7 +83,7 @@ public class HorseServiceImpl implements HorseService {
   }
 
   @Override
-  public void delete(long id) throws NotFoundException {
+  public void delete(long id) throws NotFoundException, ConflictException {
     LOG.trace("delete({})", id);
 
     dao.delete(id);

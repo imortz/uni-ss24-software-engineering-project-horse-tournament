@@ -61,14 +61,14 @@ public class HorseEndpoint {
   @ResponseStatus(HttpStatus.CREATED)
   public HorseDetailDto save(@RequestBody HorseDetailDto toSave) throws ValidationException, ConflictException {
     LOG.info("POST " + BASE_PATH + "/{}", toSave);
-    LOG.debug("Body of request:\n{}", toSave);
+    LOG.debug("Body of request: {}", toSave);
 
     return service.save(toSave);
   }
 
   @DeleteMapping("{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void delete(@PathVariable long id) throws NotFoundException {
+  public void delete(@PathVariable long id) throws NotFoundException, ConflictException {
     LOG.info("DELETE " + BASE_PATH + "/{}", id);
 
     service.delete(id);

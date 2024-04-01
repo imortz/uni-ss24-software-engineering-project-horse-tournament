@@ -1,6 +1,7 @@
-import {Component, input, Input} from '@angular/core';
+import {Component, input, Input, Output} from '@angular/core';
 import {ParticipantDto, TournamentStandingsTreeDto} from "../../../../dto/tournament";
-import {of} from "rxjs";
+import {empty, of} from "rxjs";
+import { EventEmitter } from '@angular/core';
 
 enum TournamentBranchPosition {
   FINAL_WINNER,
@@ -19,7 +20,6 @@ export class TournamentStandingsBranchComponent {
   @Input() branchPosition = TournamentBranchPosition.FINAL_WINNER;
   @Input() treeBranch: TournamentStandingsTreeDto | undefined;
   @Input() allParticipants: ParticipantDto[] = [];
-
 
   get isUpperHalf(): boolean {
     return this.branchPosition === TournamentBranchPosition.UPPER;
@@ -43,13 +43,11 @@ export class TournamentStandingsBranchComponent {
       .filter(x => !!x)
       .map(x => <ParticipantDto><unknown>x)
       .filter((x) =>
-        x.name.toUpperCase().match(new RegExp(`.*${input.toUpperCase()}.*`)));
+        x.name.toUpperCase().match(`.*${x.name.toUpperCase()}.*`));
     return of(results);
   };
 
   public formatParticipant(participant: ParticipantDto | null): string {
-    console.log(participant)
-
     return participant
       ? `${participant.name} (${new Date(participant.dateOfBirth).toLocaleDateString()})`
       : "";

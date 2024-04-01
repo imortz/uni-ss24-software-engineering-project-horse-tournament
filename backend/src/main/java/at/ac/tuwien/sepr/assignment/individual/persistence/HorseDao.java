@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.assignment.individual.persistence;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseDetailDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseSearchDto;
 import at.ac.tuwien.sepr.assignment.individual.entity.Horse;
+import at.ac.tuwien.sepr.assignment.individual.exception.ConflictException;
 import at.ac.tuwien.sepr.assignment.individual.exception.NotFoundException;
 import java.util.Collection;
 
@@ -57,6 +58,6 @@ public interface HorseDao {
    * @param id id of to be deleted horse
    * @throws NotFoundException if the horse with the given ID does not exist in the persistent data store
    */
-  void delete(long id) throws NotFoundException;
+  void delete(long id) throws NotFoundException, ConflictException;
 
 }
