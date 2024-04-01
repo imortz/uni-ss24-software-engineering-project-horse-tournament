@@ -56,8 +56,19 @@ export class TournamentStandingsComponent implements OnInit {
   }
 
   public generateFirstRound() {
-    if (!this.standings)
+    if(!this.standings)
       return;
-    // TODO implement
+
+    this.service.getFirstRoundStandings(this.standings?.id).subscribe({
+      next: data => {
+        this.standings = data;
+        this.notification.success("Successfully generated standings of first round");
+      },
+      error: error => {
+        this.notification.error(this.errorFormatter.format(error), "Error while generating first rounds", {
+          enableHtml: true
+        })
+      }
+    })
   }
 }

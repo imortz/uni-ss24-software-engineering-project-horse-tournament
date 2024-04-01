@@ -66,4 +66,12 @@ public class TournamentEndpoint {
     LOG.debug("request parameters: {}", standingsDto);
     this.service.update(standingsDto);
   }
+
+  @GetMapping("first-round/{id}")
+  public TournamentStandingsDto getFirstRoundStandings(@PathVariable long id)
+      throws NotFoundException {
+    LOG.info("GET " + BASE_PATH + " /first-round" + "/{}", id);
+
+    return this.service.getFirstRoundStandingsForTournamentById(id);
+  }
 }

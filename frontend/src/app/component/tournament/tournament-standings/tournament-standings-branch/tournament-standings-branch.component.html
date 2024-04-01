@@ -7,7 +7,7 @@
     <!-- Earlier round(s) -->
     <div class="pt-3">
       <app-tournament-standings-branch
-        [disabled]="treeBranch.thisStanding !== null"
+        [disabled]="treeBranch.thisParticipant !== null"
         [branchPosition]="TournamentBranchPosition.UPPER"
         [treeBranch]="treeBranch?.branches?.[0]"
         [allParticipants]="allParticipants"
@@ -15,7 +15,7 @@
     </div>
     <div class="pb-3">
       <app-tournament-standings-branch
-        [disabled]="treeBranch.thisStanding !== null"
+        [disabled]="treeBranch.thisParticipant !== null"
         [branchPosition]="TournamentBranchPosition.LOWER"
         [treeBranch]="treeBranch?.branches?.[1]"
         [allParticipants]="allParticipants"
@@ -26,9 +26,9 @@
   <app-autocomplete
     textInputClass="form-control"
     valueNeedsToMatchSuggestion="true"
-    [disabled]="disabled || (treeBranch?.branches !== null && (treeBranch?.branches?.[1].thisStanding === null || treeBranch?.branches?.[0].thisStanding === null))"
+    [disabled]="disabled || (treeBranch?.branches !== null && (treeBranch?.branches?.[1].thisParticipant === null || treeBranch?.branches?.[0].thisParticipant === null))"
     [suggestions]="suggestions"
-    [(ngModel)]="treeBranch.thisStanding"
+    [(ngModel)]="treeBranch.thisParticipant"
     [formatModel]="formatParticipant"
     ></app-autocomplete>
 </div>

@@ -28,12 +28,6 @@ export interface TournamentDetailDto {
   participants: ParticipantDto[];
 }
 
-export interface StandingDto {
-  participant: ParticipantDto,
-  entryNumber?: number;
-  roundReached?: number;
-}
-
 export interface ParticipantDto {
   horseId: number;
   name: string;
@@ -41,7 +35,7 @@ export interface ParticipantDto {
 }
 
 export interface TournamentStandingsTreeDto {
-  thisStanding: StandingDto | null;
+  thisParticipant: ParticipantDto | null;
   branches?: TournamentStandingsTreeDto[];
 }
 

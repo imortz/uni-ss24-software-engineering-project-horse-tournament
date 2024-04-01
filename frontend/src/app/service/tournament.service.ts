@@ -57,11 +57,14 @@ export class TournamentService {
   }
 
   update(standings: TournamentStandingsDto) : Observable<any> {
-    console.log("update")
     return this.http.put<any>(
       `${baseUri}`,
       standings
     )
   }
 
+  getFirstRoundStandings(id: number): Observable<TournamentStandingsDto> {
+    console.log(`getFirstRoundStandings(${id})`)
+    return this.http.get<TournamentStandingsDto>(`${baseUri}/first-round/${id}`,)
+  }
 }

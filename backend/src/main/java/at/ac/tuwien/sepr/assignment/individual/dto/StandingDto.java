@@ -1,16 +1,13 @@
 package at.ac.tuwien.sepr.assignment.individual.dto;
 
-import java.time.LocalDate;
-import java.util.Objects;
-
-public record StandingDetailDto(
-    TournamentParticipantDto participant,
+public record StandingDto(
+    ParticipantDto participant,
     Integer entryNumber,
     Integer roundReached
 ) {
 
   @Override
-  public TournamentParticipantDto participant() {
+  public ParticipantDto participant() {
     return participant;
   }
 

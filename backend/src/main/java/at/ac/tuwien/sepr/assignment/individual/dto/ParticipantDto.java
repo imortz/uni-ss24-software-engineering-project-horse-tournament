@@ -1,13 +1,12 @@
 package at.ac.tuwien.sepr.assignment.individual.dto;
 
 import java.time.LocalDate;
-import java.util.Objects;
 
-public record TournamentParticipantDto(
+public record ParticipantDto(
+    Long id,
     Long horseId,
     String name,
-    LocalDate dateOfBirth,
-    Long tournamentId
+    LocalDate dateOfBirth
 ) {
 
 

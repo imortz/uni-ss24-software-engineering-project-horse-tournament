@@ -1,21 +1,20 @@
 package at.ac.tuwien.sepr.assignment.individual.entity;
 
-import java.time.LocalDate;
 import java.util.Objects;
 
 public class Standing implements Comparable<Standing> {
 
-  private TournamentParticipant participant;
+  private Participant participant;
   private Integer entryNumber;
   private Integer roundReached;
 
-  public Standing(TournamentParticipant participant, Integer entryNumber, Integer roundReached) {
+  public Standing(Participant participant, Integer entryNumber, Integer roundReached) {
     this.participant = participant;
     this.entryNumber = entryNumber;
     this.roundReached = roundReached;
   }
 
-  public TournamentParticipant getParticipant() {
+  public Participant getParticipant() {
     return participant;
   }
 
@@ -46,4 +45,31 @@ public class Standing implements Comparable<Standing> {
 
   }
 
+
+  @Override
+  public String toString() {
+    return "Standing{"
+        + "participant=" + participant
+        + ", entryNumber=" + entryNumber
+        + ", roundReached=" + roundReached
+        + '}';
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (this == o) {
+      return true;
+    }
+    if (o == null || getClass() != o.getClass()) {
+      return false;
+    }
+    Standing standing = (Standing) o;
+    return Objects.equals(participant, standing.participant) && Objects.equals(entryNumber, standing.entryNumber)
+        && Objects.equals(roundReached, standing.roundReached);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(participant, entryNumber, roundReached);
+  }
 }

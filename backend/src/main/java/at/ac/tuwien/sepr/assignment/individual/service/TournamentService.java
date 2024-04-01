@@ -47,8 +47,18 @@ public interface TournamentService {
    *
    * @param standingsDto the new standings
    * @throws ValidationException if the standings are not valid
-   * @throws NotFoundException   if no tournament with id exists in database
+   * @throws NotFoundException   if no tournament with id does not exist in database
    */
   void update(TournamentStandingsDto standingsDto) throws ValidationException, NotFoundException;
+
+
+  /**
+   * Fills first round standings of the tournament with ID based on the horses' performances in the last 12 months
+   *
+   * @param id ID
+   * @return the tournament standings
+   * @throws NotFoundException if no tournament with id does not exist in database
+   */
+  TournamentStandingsDto getFirstRoundStandingsForTournamentById(long id) throws NotFoundException;
 
 }

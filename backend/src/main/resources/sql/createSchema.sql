@@ -24,11 +24,17 @@ CREATE TABLE IF NOT EXISTS tournament
     end_date DATE NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS tournament_horse
+CREATE TABLE IF NOT EXISTS participant
 (
-  horse_id BIGINT REFERENCES horse(id),
-  tournament_id BIGINT REFERENCES tournament(id),
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    horse_id BIGINT REFERENCES horse(id),
+    tournament_id BIGINT REFERENCES tournament(id)
+);
+
+CREATE TABLE IF NOT EXISTS standing
+(
+  participant_id BIGINT REFERENCES participant(id),
   entry_number TINYINT,
   round_reached TINYINT,
-  PRIMARY KEY (horse_id, tournament_id, entry_number, round_reached)
+  PRIMARY KEY (participant_id, entry_number, round_reached)
 );

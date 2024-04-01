@@ -1,5 +1,5 @@
 import {Component, input, Input} from '@angular/core';
-import {ParticipantDto, StandingDto, TournamentStandingsTreeDto} from "../../../../dto/tournament";
+import {ParticipantDto, TournamentStandingsTreeDto} from "../../../../dto/tournament";
 import {of} from "rxjs";
 
 enum TournamentBranchPosition {
@@ -36,22 +36,22 @@ export class TournamentStandingsBranchComponent {
   suggestions = (input: string) => {
     // The candidates are either the participants of the previous round matches in this branch
     // or, if this is the first round, all participant horses
-    const allCandidates = this.treeBranch?.branches?.map(b => b.thisStanding)
-      ?? this.allParticipants.map(p => {
-        return <StandingDto>{participant: p, entryNumber: -1, roundReached: -1}
-      });
+    const allCandidates = this.treeBranch?.branches?.map(b => b.thisParticipant)
+      ?? this.allParticipants
 
     const results = allCandidates
       .filter(x => !!x)
-      .map(x => <StandingDto><unknown>x)
+      .map(x => <ParticipantDto><unknown>x)
       .filter((x) =>
-        x.participant.name.toUpperCase().match(new RegExp(`.*${input.toUpperCase()}.*`)));
+        x.name.toUpperCase().match(new RegExp(`.*${input.toUpperCase()}.*`)));
     return of(results);
   };
 
-  public formatParticipant(standing: StandingDto | null): string {
-    return standing
-      ? `${standing.participant.name} (${new Date(standing.participant.dateOfBirth).toLocaleDateString()})`
+  public formatParticipant(participant: ParticipantDto | null): string {
+    console.log(participant)
+
+    return participant
+      ? `${participant.name} (${new Date(participant.dateOfBirth).toLocaleDateString()})`
       : "";
   }
 }

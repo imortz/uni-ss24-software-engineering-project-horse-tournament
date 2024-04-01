@@ -1,0 +1,69 @@
+package at.ac.tuwien.sepr.assignment.individual.persistence.impl;
+
+import at.ac.tuwien.sepr.assignment.individual.dto.ParticipantCreateDto;
+import at.ac.tuwien.sepr.assignment.individual.entity.Participant;
+import at.ac.tuwien.sepr.assignment.individual.persistence.ParticipantDao;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
+import org.springframework.stereotype.Repository;
+
+import java.lang.invoke.MethodHandles;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@Repository
+public class ParticipantJdbcDao implements ParticipantDao {
+  private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+  public static final String TABLE_NAME = "participant";
+
+  private static final String SQL_SEARCH_BY_TOURNAMENT_ID = "SELECT * FROM " + TABLE_NAME
+      + " INNER JOIN horse h ON horse_id = h.id WHERE tournament_id = ?";
+
+  private final JdbcTemplate jdbcTemplate;
+
+  private final SimpleJdbcInsert insertParticipant;
+
+
+  public ParticipantJdbcDao(JdbcTemplate jdbcTemplate) {
+    this.jdbcTemplate = jdbcTemplate;
+    this.insertParticipant = new SimpleJdbcInsert(jdbcTemplate)
+        .withTableName(TABLE_NAME)
+        .usingGeneratedKeyColumns("id");
+  }
+
+  @Override
+  public void saveAll(Collection<ParticipantCreateDto> ps) {
+    LOG.trace("saveAll({})", ps);
+
+    List<Map<String, Object>> parameters = new ArrayList<>();
+
+    for (var p : ps) {
+      var m = new HashMap<String, Object>();
+
+      m.put("horse_id", p.horseId());
+      m.put("tournament_id", p.tournamentId());
+
+      parameters.add(m);
+    }
+
+    insertParticipant.executeBatch(parameters.toArray(Map[]::new));
+
+  }
+
+  @Override
+  public Collection<Participant> getAllByTournamentId(long id) {
+    return jdbcTemplate.query(SQL_SEARCH_BY_TOURNAMENT_ID, this::mapRow, id);
+  }
+
+  private Participant mapRow(ResultSet result, int row) throws SQLException {
+    return new Participant(result.getLong("id"), result.getLong("horse_id"), result.getString("name"),
+        result.getDate("date_of_birth").toLocalDate());
+  }
+}
