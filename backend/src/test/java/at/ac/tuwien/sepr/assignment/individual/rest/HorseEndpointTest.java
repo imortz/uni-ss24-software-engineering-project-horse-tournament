@@ -9,16 +9,13 @@ import at.ac.tuwien.sepr.assignment.individual.TestBase;
 import at.ac.tuwien.sepr.assignment.individual.dto.BreedDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseDetailDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseListDto;
-import at.ac.tuwien.sepr.assignment.individual.entity.Horse;
 import at.ac.tuwien.sepr.assignment.individual.type.Sex;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
-import com.fasterxml.jackson.databind.ObjectWriter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -140,7 +137,7 @@ public class HorseEndpointTest extends TestBase {
   }
 
   @Test
-  public void createNewHorse() throws Exception {
+  public void post_whenGivenValidHorseData_responseStatusShouldBeCreated() throws Exception {
     var horse = new HorseDetailDto(null, "Moritz", Sex.MALE, LocalDate.of(2002, 6, 17), 1.76F, 78, new BreedDto(-1, "Andalusian"));
 
     mockMvc
@@ -149,5 +146,65 @@ public class HorseEndpointTest extends TestBase {
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(horse))
         ).andExpect(status().isCreated());
+  }
+
+  @Test
+  public void post_whenGivenInvalidHorseHeight_responseShouldContainError() throws Exception {
+    var horse = new HorseDetailDto(null, "Lena", Sex.FEMALE, LocalDate.of(2003, 8, 19), 4.5F, 52, new BreedDto(-1, "Andalusian"));
+
+    var res = mockMvc
+        .perform(MockMvcRequestBuilders
+            .post("/horses")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(horse))
+        ).andExpect(status().is4xxClientError())
+        .andReturn().getResponse().getContentAsByteArray();
+
+    var errorResult = objectMapper.readerFor(ValidationErrorRestDto.class)
+        .<ValidationErrorRestDto>readValue(res);
+    assertNotNull(errorResult);
+
+    assertThat(errorResult.errors())
+        .contains("Horse height must be in range 0 to 3 meter");
+  }
+
+  @Test
+  public void post_whenGivenInvalidHorseWeight_responseShouldContainError() throws Exception {
+    var horse = new HorseDetailDto(null, "Lena", Sex.FEMALE, LocalDate.of(2003, 8, 19), 1.6F, 3000, new BreedDto(-1, "Andalusian"));
+
+    var res = mockMvc
+        .perform(MockMvcRequestBuilders
+            .post("/horses")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(horse))
+        ).andExpect(status().is4xxClientError())
+        .andReturn().getResponse().getContentAsByteArray();
+
+    var errorResult = objectMapper.readerFor(ValidationErrorRestDto.class)
+        .<ValidationErrorRestDto>readValue(res);
+    assertNotNull(errorResult);
+
+    assertThat(errorResult.errors())
+        .contains("Horse weight must be in range 0 to 2000 kg");
+  }
+
+  @Test
+  public void post_whenGivenInvalidBreedId_responseShouldContainError() throws Exception {
+    var horse = new HorseDetailDto(null, "Lena", Sex.FEMALE, LocalDate.of(2003, 8, 19), 1.6F, 200, new BreedDto(10, "XYZ"));
+
+    var res = mockMvc
+        .perform(MockMvcRequestBuilders
+            .post("/horses")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(horse))
+        ).andExpect(status().is4xxClientError())
+        .andReturn().getResponse().getContentAsByteArray();
+
+    var errorResult = objectMapper.readerFor(ValidationErrorRestDto.class)
+        .<ValidationErrorRestDto>readValue(res);
+    assertNotNull(errorResult);
+
+    assertThat(errorResult.errors())
+        .contains("Breed with ID 10 does not exist");
   }
 }

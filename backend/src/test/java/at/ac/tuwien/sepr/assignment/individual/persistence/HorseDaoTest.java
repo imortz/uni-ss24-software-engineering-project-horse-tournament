@@ -1,13 +1,21 @@
 package at.ac.tuwien.sepr.assignment.individual.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import at.ac.tuwien.sepr.assignment.individual.TestBase;
+import at.ac.tuwien.sepr.assignment.individual.dto.BreedDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.HorseDetailDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.HorseSearchDto;
 import at.ac.tuwien.sepr.assignment.individual.entity.Horse;
+import at.ac.tuwien.sepr.assignment.individual.exception.NotFoundException;
+import at.ac.tuwien.sepr.assignment.individual.service.HorseService;
 import at.ac.tuwien.sepr.assignment.individual.type.Sex;
+
 import java.time.LocalDate;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -20,6 +28,12 @@ public class HorseDaoTest extends TestBase {
 
   @Autowired
   HorseDao horseDao;
+
+  private static final HorseDetailDto validHorseData =
+      new HorseDetailDto(null, "Lena", Sex.FEMALE, LocalDate.of(2003, 8, 19), 1.6F, 200, new BreedDto(-15, "Shetland Pony"));
+
+  private static final HorseDetailDto
+      invalidHorseData_TooHeavy = new HorseDetailDto(null, "Lena", Sex.FEMALE, LocalDate.of(2003, 8, 19), 1.6F, 3000, new BreedDto(-15, "Shetland Pony"));
 
   @Test
   public void searchByBreedWelFindsThreeHorses() {
@@ -100,4 +114,53 @@ public class HorseDaoTest extends TestBase {
                 .setWeight(670)
                 .setBreedId(-19L));
   }
+
+  @Test
+  public void save_whenGivenValidData_shouldReturn() {
+    var h = horseDao.save(validHorseData);
+
+    assertThat(h)
+
+        .usingRecursiveComparison()
+        .isEqualTo(new Horse()
+            .setId(1L)
+            .setName(validHorseData.name())
+            .setHeight(validHorseData.height())
+            .setWeight(validHorseData.weight())
+            .setSex(validHorseData.sex())
+            .setDateOfBirth(validHorseData.dateOfBirth())
+            .setBreedId(validHorseData.breed().id())
+        );
+  }
+
+  @Test
+  public void delete_whenGivenInvalidId_shouldThrow() {
+    assertThrows(NotFoundException.class, () -> horseDao.delete(1));
+  }
+
+  @Test
+  public void getById_whenGivenValidID_shouldReturn() {
+    var horse = assertDoesNotThrow(() -> horseDao.getById(-1));
+    assertThat(horse)
+        .isNotNull()
+        .usingRecursiveComparison()
+        .isEqualTo(new Horse()
+            .setId(-1L)
+            .setName("Wendy")
+            .setHeight(1.40F)
+            .setWeight(380)
+            .setSex(Sex.FEMALE)
+            .setDateOfBirth(LocalDate.of(2019, 8, 5))
+            .setBreedId(-15L)
+        );
+  }
+
+  @Test
+  public void delete_whenGivenValidId_entityShouldNotExistInDb() {
+    assertDoesNotThrow(() -> horseDao.delete(-20));
+
+    assertThrows(NotFoundException.class, () -> horseDao.getById(-20));
+  }
+
+
 }

@@ -4,4 +4,7 @@ DELETE FROM breed;
 DELETE FROM tournament;
 DELETE FROM standing;
 DELETE FROM participant;
+/* This resets the auto_increment for each test case */
+ALTER TABLE horse ALTER COLUMN id RESTART WITH 1;
+ALTER TABLE tournament ALTER COLUMN id RESTART WITH 1;
 SET REFERENTIAL_INTEGRITY TRUE;
