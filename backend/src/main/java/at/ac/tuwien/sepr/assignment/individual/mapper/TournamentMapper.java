@@ -25,12 +25,6 @@ import java.util.Map;
 public class TournamentMapper {
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  private HorseMapper mapper;
-
-  public TournamentMapper(HorseMapper mapper) {
-    this.mapper = mapper;
-  }
-
   /**
    * Convert a tournament entity object to a {@link TournamentListDto}.
    *
@@ -46,27 +40,8 @@ public class TournamentMapper {
     return new TournamentListDto(tournament.getId(), tournament.getName(), tournament.getStartDate(), tournament.getEndDate());
   }
 
-  /**
-   * Convert a tournament entity object to a {@link TournamentCreateDto}.
-   *
-   * @param tournament the tournament to convert
-   * @return the converted {@link TournamentCreateDto}
-   */
-  public TournamentCreateDto entityToCreateDto(Tournament tournament) {
-    LOG.trace("entityToDetailDto({})", tournament);
-    if (tournament == null) {
-      return null;
-    }
-
-    return new TournamentCreateDto(tournament.getId(), tournament.getName(), tournament.getStartDate(), tournament.getEndDate(),
-        Arrays.stream(tournament.getParticipants())
-            .map(p -> new HorseSelectionDto(p.getHorseId(), p.getName(), p.getDateOfBirth()))
-            .toArray(HorseSelectionDto[]::new)
-    );
-  }
-
   public TournamentStandingsTreeDto standingsCollectionToStandingsTreeDto(Collection<Standing> standings) {
-    LOG.trace("standingsCollectionToStandingsTreeDto( {})", standings);
+    LOG.trace("standingsCollectionToStandingsTreeDto({})", standings);
 
     // tournament winner if exists
     var winner = standings.stream().filter(p -> p.getRoundReached() == 3).findFirst().orElse(null);
@@ -79,6 +54,8 @@ public class TournamentMapper {
   }
 
   private TournamentStandingsTreeDto[] standingsCollectionToStandingsTreeDtoHelper(Collection<Standing> standings, int level, int entryFrom, int entryTo) {
+    LOG.trace("standingsCollectionToStandingsTreeDtoHelper({}, {}, {}, {})", standings, level, entryFrom, entryTo);
+
     if (level == -1) {
       return null;
     }
@@ -102,6 +79,8 @@ public class TournamentMapper {
   }
 
   public ParticipantDto entityToDetail(Participant p) {
+    LOG.trace("entityToDetail({})", p);
+
     if (p == null) {
       return null;
     }
@@ -110,6 +89,8 @@ public class TournamentMapper {
 
 
   public Collection<StandingDto> standingsTreeDtoToStandingsCollection(TournamentStandingsTreeDto standingsTreeDto, List<String> validationErrors) {
+    LOG.trace("standingsTreeDtoToStandingsCollection({}, {})", standingsTreeDto, validationErrors);
+
     List<StandingDto> participants = new ArrayList<>();
 
     standingsTreeDtoToTournamentParticipantsHelper(3, participants, standingsTreeDto, 1, new HashMap<>(), validationErrors);
@@ -119,6 +100,9 @@ public class TournamentMapper {
 
   private void standingsTreeDtoToTournamentParticipantsHelper(int level, List<StandingDto> participants, TournamentStandingsTreeDto node, int number,
                                                               Map<Long, Integer> horseToEntryNumber, List<String> validationErrors) {
+    LOG.trace("standingsTreeDtoToTournamentParticipantsHelper({}, {}, {}, {}, {}, {})", level, participants, node, number, horseToEntryNumber,
+        validationErrors);
+
     var s = node.thisParticipant();
 
     int range = (int) Math.pow(2, level - 1);

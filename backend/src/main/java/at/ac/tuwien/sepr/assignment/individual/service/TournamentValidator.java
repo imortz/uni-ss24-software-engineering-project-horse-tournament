@@ -54,6 +54,7 @@ public class TournamentValidator {
 
 
   private void validateHelper(int level, List<String> errors, TournamentStandingsTreeDto current) {
+    LOG.trace("validateHelper({}, {}, {})", level, errors, current);
 
     if (current.branches() == null) {
       // First round

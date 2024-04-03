@@ -165,7 +165,7 @@ public class TournamentServiceImpl implements TournamentService {
       standingsCollection.add(new Standing(p, entryNumber, 0));
     }
 
-    LOG.trace("Ranking by names: " + sortedRanking);
+    LOG.debug("Ranking by names: {}", sortedRanking);
 
     return new TournamentStandingsDto(tournament.getId(), tournament.getName(),
         participants.stream().map(mapper::entityToDetail)

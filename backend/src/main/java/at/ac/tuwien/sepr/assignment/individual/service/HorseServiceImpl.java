@@ -37,6 +37,8 @@ public class HorseServiceImpl implements HorseService {
 
   @Override
   public Stream<HorseListDto> search(HorseSearchDto searchParameters) {
+    LOG.trace("search({})", searchParameters);
+
     var horses = dao.search(searchParameters);
     // First get all breed ids…
     var breeds = horses.stream()

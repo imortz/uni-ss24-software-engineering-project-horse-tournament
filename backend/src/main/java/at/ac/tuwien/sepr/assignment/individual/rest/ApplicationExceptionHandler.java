@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.assignment.individual.rest;
 
 import at.ac.tuwien.sepr.assignment.individual.exception.ConflictException;
+import at.ac.tuwien.sepr.assignment.individual.exception.FatalException;
 import at.ac.tuwien.sepr.assignment.individual.exception.NotFoundException;
 import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
 import java.lang.invoke.MethodHandles;
@@ -38,5 +39,13 @@ public class ApplicationExceptionHandler {
   public ConflictErrorRestDto handleConflictException(ConflictException e) {
     LOG.warn("Terminating request processing with status 409 due to {}: {}", e.getClass().getSimpleName(), e.getMessage());
     return new ConflictErrorRestDto(e.summary(), e.errors());
+  }
+
+  @ExceptionHandler
+  @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+  @ResponseBody
+  public FatalExceptionRestDto handleFatalException(FatalException e) {
+    LOG.error("Terminating request processing with status 500 due to {}: {}", e.getClass().getSimpleName(), e.getClass());
+    return new FatalExceptionRestDto(e.getMessage());
   }
 }

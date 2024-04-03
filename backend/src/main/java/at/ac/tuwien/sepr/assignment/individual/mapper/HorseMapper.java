@@ -76,27 +76,9 @@ public class HorseMapper {
     );
   }
 
-  /**
-   * Convert a horse entity object to a {@link HorseSelectionDto}.
-   * The given map of breeds needs to contain the breed of {@code horse}.
-   *
-   * @param horse the horse to convert
-   * @return the converted {@link HorseSelectionDto}
-   */
-  public HorseSelectionDto entityToSelectionDto(Horse horse) {
-    LOG.trace("entityToSelectionDto({})", horse);
-    if (horse == null) {
-      return null;
-    }
-
-    return new HorseSelectionDto(
-        horse.getId(),
-        horse.getName(),
-        horse.getDateOfBirth()
-    );
-  }
-
   private BreedDto breedFromMap(Horse horse, Map<Long, BreedDto> map) {
+    LOG.trace("breedFromMap({}, {})", horse, map);
+
     var breedId = horse.getBreedId();
     if (breedId == null) {
       return null;

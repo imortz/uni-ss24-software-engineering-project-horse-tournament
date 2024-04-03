@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.assignment.individual.persistence;
 
 import at.ac.tuwien.sepr.assignment.individual.dto.BreedSearchDto;
 import at.ac.tuwien.sepr.assignment.individual.entity.Breed;
+
 import java.util.Collection;
 import java.util.Set;
 
@@ -12,12 +13,14 @@ import java.util.Set;
 public interface BreedDao {
   /**
    * Retrieves all breeds from the persistent data store
+   *
    * @return a collection of all breeds
    */
   Collection<Breed> allBreeds();
 
   /**
    * Retrieves all breeds from the persistent data store which IDs are contained in breedIDs
+   *
    * @param breedIds a set of breedIds
    * @return a collection of matched breeds
    */
@@ -25,6 +28,7 @@ public interface BreedDao {
 
   /**
    * Retrieves all breeds which match the searchParams
+   *
    * @param searchParams different parameters to search for breeds with
    * @return a collection of matched breeds
    */

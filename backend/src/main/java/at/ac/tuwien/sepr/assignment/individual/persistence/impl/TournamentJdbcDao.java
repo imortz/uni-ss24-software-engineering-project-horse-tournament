@@ -100,6 +100,8 @@ public class TournamentJdbcDao implements TournamentDao {
 
 
   private Tournament mapRow(ResultSet result, int rownum) throws SQLException {
+    LOG.trace("mapRow({}, {})", result, rownum);
+
     return new Tournament(result.getLong("id"),
         result.getString("name"),
         result.getDate("start_date").toLocalDate(),

@@ -59,10 +59,12 @@ public class ParticipantJdbcDao implements ParticipantDao {
 
   @Override
   public Collection<Participant> getAllByTournamentId(long id) {
+    LOG.trace("getAllByTournamentId({})", id);
     return jdbcTemplate.query(SQL_SEARCH_BY_TOURNAMENT_ID, this::mapRow, id);
   }
 
   private Participant mapRow(ResultSet result, int row) throws SQLException {
+    LOG.trace("mapRow({}, {})", result, row);
     return new Participant(result.getLong("id"), result.getLong("horse_id"), result.getString("name"),
         result.getDate("date_of_birth").toLocalDate());
   }

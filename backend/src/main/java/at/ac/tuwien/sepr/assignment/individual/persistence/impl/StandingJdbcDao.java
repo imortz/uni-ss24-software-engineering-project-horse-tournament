@@ -99,6 +99,8 @@ public class StandingJdbcDao implements StandingDao {
   }
 
   private Standing mapRow(ResultSet result, int rownum) throws SQLException {
+    LOG.trace("mapRow({}, {})", result, rownum);
+
     return new Standing(
         mapRowParticipants(result),
         result.getInt("entry_number"),
@@ -106,6 +108,8 @@ public class StandingJdbcDao implements StandingDao {
   }
 
   private Participant mapRowParticipants(ResultSet result) throws SQLException {
+    LOG.trace("mapRowParticipants({})", result);
+
     return new Participant(result.getLong("id"), result.getLong("horse_id"), result.getString("name"),
         result.getDate("date_of_birth").toLocalDate());
   }
