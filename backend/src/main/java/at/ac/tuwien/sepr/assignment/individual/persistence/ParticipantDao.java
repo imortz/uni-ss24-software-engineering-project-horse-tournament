@@ -5,6 +5,10 @@ import at.ac.tuwien.sepr.assignment.individual.entity.Participant;
 
 import java.util.Collection;
 
+/**
+ * Data Access Object for participants.
+ * Implements access functionality to the application's persistent data store regarding participants.
+ */
 public interface ParticipantDao {
 
   /**

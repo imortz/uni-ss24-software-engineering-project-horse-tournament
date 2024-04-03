@@ -9,7 +9,8 @@ import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
 import java.util.stream.Stream;
 
 /**
- * Service for working with horses.
+ * Service for working with horses
+ * Implements functionalities to retrieve information regarding horses
  */
 public interface HorseService {
   /**

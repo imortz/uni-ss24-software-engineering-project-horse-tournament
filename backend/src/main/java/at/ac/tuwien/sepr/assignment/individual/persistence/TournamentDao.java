@@ -7,6 +7,10 @@ import at.ac.tuwien.sepr.assignment.individual.exception.NotFoundException;
 
 import java.util.Collection;
 
+/**
+ * Data Access Object for tournaments.
+ * Implements access functionality to the application's persistent data store regarding tournaments.
+ */
 public interface TournamentDao {
 
   /**

@@ -5,6 +5,10 @@ import at.ac.tuwien.sepr.assignment.individual.dto.BreedSearchDto;
 import java.util.Set;
 import java.util.stream.Stream;
 
+/**
+ * Service for working with breeds
+ * Implements functionalities to retrieve information regarding breeds
+ */
 public interface BreedService {
   /**
    * Retrieve all breeds from the persistent data store.
