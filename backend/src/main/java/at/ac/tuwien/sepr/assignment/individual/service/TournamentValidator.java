@@ -1,6 +1,8 @@
 package at.ac.tuwien.sepr.assignment.individual.service;
 
 import at.ac.tuwien.sepr.assignment.individual.dto.StandingDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.TournamentCreateDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.TournamentListDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.TournamentStandingsDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.TournamentStandingsTreeDto;
 import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
@@ -31,7 +33,7 @@ public class TournamentValidator {
   /**
    * Checks for errors in new standings
    *
-   * @param newStandings        the new standings which should be validated
+   * @param newStandings the new standings which should be validated
    * @return a collection of valid tournament standings
    * @throws ValidationException if new standings are not valid
    */
@@ -52,6 +54,42 @@ public class TournamentValidator {
     return standingCollection;
   }
 
+
+  public void validate(TournamentCreateDto tournamentCreateDto) throws ValidationException {
+    LOG.trace("validate({})", tournamentCreateDto);
+
+    List<String> validationErrors = new ArrayList<>();
+
+    if (tournamentCreateDto.name() == null) {
+      validationErrors.add("The name of the tournament is required");
+    } else if (tournamentCreateDto.name().length() > 20) {
+      validationErrors.add("The name of the tournament must not be longer than 20 letters.");
+    }
+
+    if (tournamentCreateDto.endDate() == null) {
+      validationErrors.add("The end date is required");
+    }
+
+    if (tournamentCreateDto.startDate() == null) {
+      validationErrors.add("The start date is required");
+    }
+
+    if (tournamentCreateDto.participants() == null) {
+      validationErrors.add("The participants are required");
+    } else if (tournamentCreateDto.participants().length != 8) {
+      validationErrors.add("A tournament can must have exactly 8 participants");
+    }
+
+    if (tournamentCreateDto.startDate() != null && tournamentCreateDto.endDate() != null
+        && tournamentCreateDto.endDate().isBefore(tournamentCreateDto.startDate())) {
+      validationErrors.add("The end date %s must be after the start date %s".formatted(tournamentCreateDto.endDate(), tournamentCreateDto.startDate()));
+    }
+
+    if (!validationErrors.isEmpty()) {
+      throw new ValidationException("Validation of tournament failed", validationErrors);
+    }
+
+  }
 
   private void validateHelper(int level, List<String> errors, TournamentStandingsTreeDto current) {
     LOG.trace("validateHelper({}, {}, {})", level, errors, current);

@@ -1,5 +1,4 @@
-
-<h1 class="display-1">{{heading}}</h1>
+<h1 class="display-1">{{ heading }}</h1>
 
 
 <form #form="ngForm" [class.was-validated]="form.submitted" (ngSubmit)="onSubmit(form)">
@@ -12,7 +11,7 @@
           Name
         </label>
         <div class="col-md-10 col-lg-8"
-             >
+        >
           <input type="text"
                  id="horseName"
                  name="horseName"
@@ -22,12 +21,20 @@
                  [class]="dynamicCssClassesForInput(horseNameModel)"
                  [(ngModel)]="horse.name"
                  #horseNameModel="ngModel"
+                 maxlength="20"
                  required
-                 >
-          <div class="invalid-feedback">
-            <!-- This is shown, when the form validation deems the name input to be invalid -->
-            Name is required
-          </div>
+          >
+          <ng-container *ngIf="horseNameModel.invalid && (horseNameModel.dirty || horseNameModel.touched)">
+            <div
+              class="invalid-feedback"
+              *ngIf="horseNameModel.errors?.['required']">
+              Name is required
+            </div>
+            <div class="invalid-feedback"
+                 *ngIf="horseNameModel.errors?.['maxlength']">
+              Name must be at max 20 letters.
+            </div>
+          </ng-container>
         </div>
       </div>
     </div>
@@ -37,7 +44,7 @@
           Date of Birth
         </label>
         <div class="col-md-10 col-lg-8"
-             >
+        >
           <!-- pattern and placeholder are fallbacks for browser, that use a simple text input for type="date"
                The date format of the plain HTML date input, in browser that support it is, sadly, not changeable in a cross-browser way
             -->
@@ -52,10 +59,15 @@
                  [(ngModel)]="dateOfBirth"
                  #horseDateOfBirthModel="ngModel"
                  required
-                 >
-          <div class="invalid-feedback">
-            Date of birth is required
-          </div>
+                 maxlength="20"
+          >
+          <ng-container *ngIf="horseDateOfBirthModel.invalid && (horseDateOfBirthModel.dirty || horseDateOfBirthModel.touched)">
+            <div
+              class="invalid-feedback"
+              *ngIf="horseDateOfBirthModel.errors?.['required']">
+              Date of birth is required
+            </div>
+          </ng-container>
         </div>
       </div>
     </div>
@@ -70,14 +82,14 @@
           Sex
         </label>
         <div class="col-md-10 col-lg-8"
-             >
+        >
           <select class="form-select"
                   id="horseSex"
                   name="horseSex"
                   [disabled]="modeIsShowOnly"
                   [(ngModel)]="horse.sex"
                   required
-                  >
+          >
             <option value="FEMALE">Female</option>
             <option value="MALE">Male</option>
           </select>
@@ -102,11 +114,11 @@
             [(ngModel)]="horse.breed"
             [formatModel]="formatBreedName"
             [suggestions]="breedSuggestions"
-            ></app-autocomplete>
+          ></app-autocomplete>
         </div>
         <!-- \TEMPLATE EXLCUDE BEGIN\ -->
         <ng-template #breedDetail>
-          <span class="col-form-label col-md-10 col-lg-8">{{horse.breed?.name}}</span>
+          <span class="col-form-label col-md-10 col-lg-8">{{ horse.breed?.name }}</span>
         </ng-template>
         <!-- \TEMPLATE EXLCUDE END\ -->
       </div>
@@ -118,48 +130,81 @@
     <!-- Start height and weight row -->
     <div class="mb-2 col-lg-6">
       <div class="row"><label for="horseHeight" class="col-form-label text-md-end text-muted col-md-2 col-lg-4">
-          Height [m]
-        </label>
+        Height [m]
+      </label>
         <div class="col-md-10 col-lg-8"
-             >
+        >
           <input type="number" class="form-control"
                  id="horseHeight"
                  name="horseHeight"
                  step="0.01"
                  [disabled]="modeIsShowOnly"
                  [(ngModel)]="height"
+                 [class]="dynamicCssClassesForInput(heightModel)"
+                 min="0.1"
+                 max="3"
                  required
-                 >
-        </div>
-        <!-- \TEMPLATE EXLCUDE BEGIN\ -->
-        <ng-template #heightDetail>
-          <span class="col-form-label col-md-10 col-lg-8">{{horse.height}}</span>
-        </ng-template>
-        <!-- \TEMPLATE EXLCUDE END\ -->
+                 #heightModel="ngModel"
+          >
+
+          <ng-container *ngIf="heightModel.invalid && (heightModel.dirty || heightModel.touched)">
+            <div
+              class="invalid-feedback"
+              *ngIf="heightModel.errors?.['required']">
+              Height is required.
+            </div>
+            <div class="invalid-feedback" *ngIf="heightModel.errors?.['min']">
+              Height must be bigger than 0.
+            </div>
+            <div class="invalid-feedback" *ngIf="heightModel.errors?.['max']">
+              Height must at max 3.
+            </div>
+          </ng-container>
       </div>
+      <!-- \TEMPLATE EXLCUDE BEGIN\ -->
+      <ng-template #heightDetail>
+        <span class="col-form-label col-md-10 col-lg-8">{{ horse.height }}</span>
+      </ng-template>
+      <!-- \TEMPLATE EXLCUDE END\ -->
     </div>
-    <div class="mb-2 col-lg-6">
-      <div class="row"><label for="horseWeight" class="col-form-label text-md-end text-muted col-md-2 col-lg-4">
-          Weight [kg]
-        </label>
-        <div class="col-md-10 col-lg-8"
-             >
-          <input type="number" class="form-control"
-                 id="horseWeight"
-                 name="horseWeight"
-                 step="1"
-                 [disabled]="modeIsShowOnly"
-                 [(ngModel)]="weight"
-                 required
-                 >
-        </div>
-        <!-- \TEMPLATE EXLCUDE BEGIN\ -->
-        <ng-template #weightDetail>
-          <span class="col-form-label col-md-10 col-lg-8">{{horse.weight}}</span>
-        </ng-template>
-        <!-- \TEMPLATE EXLCUDE END\ -->
+  </div>
+  <div class="mb-2 col-lg-6">
+    <div class="row"><label for="horseWeight" class="col-form-label text-md-end text-muted col-md-2 col-lg-4">
+      Weight [kg]
+    </label>
+      <div class="col-md-10 col-lg-8"
+      >
+        <input type="number" class="form-control"
+               id="horseWeight"
+               name="horseWeight"
+               step="1"
+               [disabled]="modeIsShowOnly"
+               [(ngModel)]="weight"
+               [class]="dynamicCssClassesForInput(weightModel)"
+               min="0.1"
+               max="2000"
+               #weightModel="ngModel"
+               required
+        >
+        <ng-container *ngIf="weightModel.invalid && (weightModel.dirty || weightModel.touched)">
+          <div class="invalid-feedback" *ngIf="weightModel.errors?.['required']">
+            Weight is required.
+          </div>
+          <div class="invalid-feedback" *ngIf="weightModel.errors?.['min']">
+            Weight must be bigger than 0.
+          </div>
+          <div class="invalid-feedback" *ngIf="weightModel.errors?.['max']">
+            Height must at max 2000.
+          </div>
+        </ng-container>
       </div>
+      <!-- \TEMPLATE EXLCUDE BEGIN\ -->
+      <ng-template #weightDetail>
+        <span class="col-form-label col-md-10 col-lg-8">{{ horse.weight }}</span>
+      </ng-template>
+      <!-- \TEMPLATE EXLCUDE END\ -->
     </div>
+  </div>
   </div>
 
   <div class="mt-4 d-flex flex-row">
@@ -167,7 +212,7 @@
             class="btn btn-danger"
             *ngIf="!modeIsCreate"
             (click)="onDelete()"
-            >
+    >
       <i class="bi bi-trash"></i>
       Delete
     </button>
@@ -177,13 +222,13 @@
             *ngIf="modeIsCreate || !modeIsShowOnly"
             [disabled]="!form.valid"
             type="submit"
-            >
-      {{submitButtonText}}
+    >
+      {{ submitButtonText }}
     </button>
     <a class="btn btn-primary"
-        *ngIf="modeIsShowOnly"
-        [routerLink]="['/','horses','edit', horse.id]">
-      {{submitButtonText}}
+       *ngIf="modeIsShowOnly"
+       [routerLink]="['/','horses','edit', horse.id]">
+      {{ submitButtonText }}
     </a>
   </div>
 </form>

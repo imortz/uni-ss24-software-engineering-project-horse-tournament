@@ -44,10 +44,10 @@ public class HorseValidator {
     }
 
     if (horse.height() <= 0 || horse.height() > 3) {
-      validationErrors.add("Horse height must be in range 0 to 3 meter");
+      validationErrors.add("Horse height must be bigger than 0 and at max 3 m");
     }
     if (horse.weight() <= 0 || horse.weight() > 2000) {
-      validationErrors.add("Horse weight must be in range 0 to 2000 kg");
+      validationErrors.add("Horse weight must be bigger than 0 and at max 2000 kg");
     }
 
     if (horse.dateOfBirth() != null && !LocalDate.now().isAfter(horse.dateOfBirth())) {

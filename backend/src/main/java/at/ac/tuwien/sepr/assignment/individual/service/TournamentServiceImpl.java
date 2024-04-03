@@ -51,12 +51,17 @@ public class TournamentServiceImpl implements TournamentService {
 
   @Override
   public Stream<TournamentListDto> search(TournamentSearchDto searchParameters) {
+    LOG.trace("search({})", searchParameters);
+
     return dao.search(searchParameters).stream().map(mapper::entityToListDto);
   }
 
   @Override
   public void save(TournamentCreateDto tournamentCreateDto) throws ValidationException {
     LOG.trace("save({})", tournamentCreateDto);
+
+    // Validate tournament
+    validator.validate(tournamentCreateDto);
 
     // Saves tournament
     var tournament = dao.save(tournamentCreateDto);

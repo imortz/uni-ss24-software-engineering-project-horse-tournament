@@ -16,6 +16,8 @@
                    class="form-control" [class]="dynamicCssClassesForInput(nameModel)"
                    #nameModel="ngModel"
                    [(ngModel)]="tournament.name"
+                   minlength="0"
+                   maxlength="20"
                    required>
             <div class="invalid-feedback">
               <!-- This is shown, when the form validation deems the name input to be invalid -->
