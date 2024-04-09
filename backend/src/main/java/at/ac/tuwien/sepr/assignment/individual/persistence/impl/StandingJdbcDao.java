@@ -29,7 +29,7 @@ public class StandingJdbcDao implements StandingDao {
       + " INNER JOIN horse h ON horse_id = h.id WHERE tournament_id = ?";
 
   private static final String SQL_LIMITED_SEARCH_STANDINGS_BY_TOURNAMENT_ID = "SELECT p.id as id, h.id as horse_id, h.name as name"
-      + ", s.entry_number as entry_number, h.date_of_birth as date_of_birth, MAX(s.round_reached) as round_reached FROM standing s"
+      + ", s.entry_number as entry_number, h.date_of_birth as date_of_birth, s.round_reached as round_reached FROM standing s"
       + " INNER JOIN participant p ON p.id = s.participant_id"
       + " INNER JOIN tournament t ON t.id = p.tournament_id"
       + " INNER JOIN horse h ON h.id = p.horse_id"

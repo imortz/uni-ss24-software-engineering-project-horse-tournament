@@ -72,4 +72,5 @@ public class Standing implements Comparable<Standing> {
   public int hashCode() {
     return Objects.hash(participant, entryNumber, roundReached);
   }
+
 }

@@ -165,7 +165,7 @@ public class HorseEndpointTest extends TestBase {
     assertNotNull(errorResult);
 
     assertThat(errorResult.errors())
-        .contains("Horse height must be in range 0 to 3 meter");
+        .contains("Horse height must be bigger than 0 and at max 3 m");
   }
 
   @Test
@@ -185,7 +185,7 @@ public class HorseEndpointTest extends TestBase {
     assertNotNull(errorResult);
 
     assertThat(errorResult.errors())
-        .contains("Horse weight must be in range 0 to 2000 kg");
+        .contains("Horse weight must be bigger than 0 and at max 2000 kg");
   }
 
   @Test

@@ -23,7 +23,8 @@ public class ParticipantJdbcDao implements ParticipantDao {
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
   public static final String TABLE_NAME = "participant";
 
-  private static final String SQL_SEARCH_BY_TOURNAMENT_ID = "SELECT * FROM " + TABLE_NAME
+  private static final String SQL_SEARCH_BY_TOURNAMENT_ID = "SELECT p.id as id, h.id as horse_id, h.name as name, h.date_of_birth as date_of_birth FROM "
+      + TABLE_NAME + " p "
       + " INNER JOIN horse h ON horse_id = h.id WHERE tournament_id = ?";
 
   private final JdbcTemplate jdbcTemplate;

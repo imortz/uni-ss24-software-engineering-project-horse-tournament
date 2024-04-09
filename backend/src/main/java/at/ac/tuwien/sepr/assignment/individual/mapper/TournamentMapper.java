@@ -17,9 +17,13 @@ import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 
 @Component
 public class TournamentMapper {
@@ -49,11 +53,12 @@ public class TournamentMapper {
     return new TournamentStandingsTreeDto(
         entityToDetail(winner != null ? winner.getParticipant() : null),
         // Build tree recursively
-        standingsCollectionToStandingsTreeDtoHelper(standings, 2, 0, 8)
+        standingsCollectionToStandingsTreeDtoHelper(standings, 2, 0, 8, winner != null ? winner.getParticipant() : null)
     );
   }
 
-  private TournamentStandingsTreeDto[] standingsCollectionToStandingsTreeDtoHelper(Collection<Standing> standings, int level, int entryFrom, int entryTo) {
+  private TournamentStandingsTreeDto[] standingsCollectionToStandingsTreeDtoHelper(Collection<Standing> standings, int level, int entryFrom, int entryTo,
+                                                                                   Participant winner) {
     LOG.trace("standingsCollectionToStandingsTreeDtoHelper({}, {}, {}, {})", standings, level, entryFrom, entryTo);
 
     if (level == -1) {
@@ -63,17 +68,22 @@ public class TournamentMapper {
     var branches = new TournamentStandingsTreeDto[2];
 
     int range = (int) Math.pow(2, level);
-    var upper = standings.stream()
-        .filter(p -> p.getRoundReached() == level && p.getEntryNumber() > entryFrom && p.getEntryNumber() <= entryTo - range)
-        .findFirst().orElse(null);
-    var lower = standings.stream()
-        .filter(p -> p.getRoundReached() == level && p.getEntryNumber() > entryFrom + range && p.getEntryNumber() <= entryTo)
-        .findFirst().orElse(null);
 
-    branches[0] = new TournamentStandingsTreeDto(entityToDetail(upper != null ? upper.getParticipant() : null),
-        standingsCollectionToStandingsTreeDtoHelper(standings, level - 1, entryFrom, entryTo - range));
-    branches[1] = new TournamentStandingsTreeDto(entityToDetail(lower != null ? lower.getParticipant() : null),
-        standingsCollectionToStandingsTreeDtoHelper(standings, level - 1, entryFrom + range, entryTo));
+    var upper = standings.stream()
+        .filter(
+            p -> (p.getRoundReached() == level || (winner != null && winner.getId() == p.getParticipant().getId())) && p.getEntryNumber() > entryFrom
+                && p.getEntryNumber() <= entryTo - range)
+        .findFirst().map(Standing::getParticipant).orElse(null);
+    var lower = standings.stream()
+        .filter(
+            p -> (p.getRoundReached() == level || (winner != null && winner.getId() == p.getParticipant().getId())) && p.getEntryNumber() > entryFrom + range
+                && p.getEntryNumber() <= entryTo)
+        .findFirst().map(Standing::getParticipant).orElse(null);
+
+    branches[0] = new TournamentStandingsTreeDto(entityToDetail(upper),
+        standingsCollectionToStandingsTreeDtoHelper(standings, level - 1, entryFrom, entryTo - range, upper));
+    branches[1] = new TournamentStandingsTreeDto(entityToDetail(lower),
+        standingsCollectionToStandingsTreeDtoHelper(standings, level - 1, entryFrom + range, entryTo, lower));
 
     return branches;
   }
@@ -91,14 +101,17 @@ public class TournamentMapper {
   public Collection<StandingDto> standingsTreeDtoToStandingsCollection(TournamentStandingsTreeDto standingsTreeDto, List<String> validationErrors) {
     LOG.trace("standingsTreeDtoToStandingsCollection({}, {})", standingsTreeDto, validationErrors);
 
-    List<StandingDto> participants = new ArrayList<>();
+    Set<StandingDto> standings = new HashSet<>();
 
-    standingsTreeDtoToTournamentParticipantsHelper(3, participants, standingsTreeDto, 1, new HashMap<>(), validationErrors);
+    standingsTreeDtoToTournamentParticipantsHelper(3, standings, standingsTreeDto, 1, new HashMap<>(), validationErrors);
 
-    return participants;
+    return standings.stream().filter(s1 -> Objects.equals(standings.stream()
+        .filter(s2 -> Objects.equals(s2.participant().id(), s1.participant().id()))
+        .map(StandingDto::roundReached).max(Comparator.naturalOrder()).orElse(null), s1.roundReached())
+    ).toList();
   }
 
-  private void standingsTreeDtoToTournamentParticipantsHelper(int level, List<StandingDto> participants, TournamentStandingsTreeDto node, int number,
+  private void standingsTreeDtoToTournamentParticipantsHelper(int level, Set<StandingDto> participants, TournamentStandingsTreeDto node, int number,
                                                               Map<Long, Integer> horseToEntryNumber, List<String> validationErrors) {
     LOG.trace("standingsTreeDtoToTournamentParticipantsHelper({}, {}, {}, {}, {}, {})", level, participants, node, number, horseToEntryNumber,
         validationErrors);

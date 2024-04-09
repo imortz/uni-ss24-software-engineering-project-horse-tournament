@@ -46,6 +46,7 @@ public class TournamentValidator {
     validateHelper(3, validationErrors, newStandings.tree());
 
     var standingCollection = mapper.standingsTreeDtoToStandingsCollection(newStandings.tree(), validationErrors);
+    LOG.trace("standings: {}, {}", standingCollection.size(), standingCollection);
 
     if (!validationErrors.isEmpty()) {
       throw new ValidationException("Validation of tournament failed", validationErrors);
