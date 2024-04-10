@@ -19,9 +19,19 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.Collection;
 
+/**
+ * JDBC implementation of the StandingDao interface.
+ * Handles persistence operations for standing entities using JDBC.
+ */
 @Repository
 public class StandingJdbcDao implements StandingDao {
+  /**
+   * logger
+   */
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+  /**
+   * table name
+   */
   public static final String TABLE_NAME = "standing";
 
   private static final String SQL_SEARCH_STANDINGS_BY_TOURNAMENT_ID = "SELECT * FROM " + TABLE_NAME
@@ -38,8 +48,6 @@ public class StandingJdbcDao implements StandingDao {
       + " AND t.start_date < :to"
       + " GROUP BY h.id, t.id";
 
-
-
   private static final String SQL_INSERT = "INSERT INTO " + TABLE_NAME
       + " (participant_id, entry_number, round_reached)"
       + " VALUES (?, ?, ?)";
@@ -51,6 +59,12 @@ public class StandingJdbcDao implements StandingDao {
   private final JdbcTemplate jdbcTemplate;
   private final NamedParameterJdbcTemplate jdbcNamed;
 
+  /**
+   * Constructs a new StandingJdbcDao with the specified JDBC template.
+   *
+   * @param jdbcNamed     the named parameter JDBC template to use for database operations
+   * @param jdbcTemplate the JDBC template to use for database operations
+   */
   public StandingJdbcDao(
       NamedParameterJdbcTemplate jdbcNamed,
       JdbcTemplate jdbcTemplate) {
@@ -70,8 +84,6 @@ public class StandingJdbcDao implements StandingDao {
           ps.setInt(2, s.entryNumber());
           ps.setInt(3, s.roundReached());
         });
-
-
   }
 
   @Override
@@ -113,6 +125,4 @@ public class StandingJdbcDao implements StandingDao {
     return new Participant(result.getLong("id"), result.getLong("horse_id"), result.getString("name"),
         result.getDate("date_of_birth").toLocalDate());
   }
-
-
 }

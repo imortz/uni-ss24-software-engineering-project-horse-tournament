@@ -6,7 +6,6 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.lang.invoke.MethodHandles;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Arrays;
@@ -19,21 +18,37 @@ import org.slf4j.MDC;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * ServletFilter to log every request.
+ * Servlet filter to log every request.
  */
 public class LogFilter extends OncePerRequestFilter {
-  private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  private static final  DecimalFormat REQUEST_RUNTIME_FORMAT = new DecimalFormat("#.###", DecimalFormatSymbols.getInstance(Locale.ENGLISH));
+  private static final Logger LOG = LoggerFactory.getLogger(LogFilter.class);
+
+  private static final DecimalFormat REQUEST_RUNTIME_FORMAT = new DecimalFormat("#.###", DecimalFormatSymbols.getInstance(Locale.ENGLISH));
   private static final Long NANOSECONDS_PER_MS = 1000_000L;
   private static final List<String> MUTED_PATHS = Arrays.asList(
       "/swagger-ui/",
       "/swagger.yaml"
   );
 
+  /**
+   * Constructs a new LogFilter instance.
+   */
+  public LogFilter() {
 
+  }
+
+  /**
+   * Intercepts incoming requests, logs them, and forwards them to the filter chain.
+   *
+   * @param request The incoming HTTP servlet request.
+   * @param response The HTTP servlet response.
+   * @param filterChain The filter chain to invoke.
+   * @throws ServletException If an error occurs during the servlet processing.
+   * @throws IOException If an I/O error occurs during the servlet processing.
+   */
   @Override
-  public void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) {
+  public void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
     var runtime = -1L;
     var shouldLog = shouldLog(request);
     if (shouldLog) {
@@ -41,14 +56,14 @@ public class LogFilter extends OncePerRequestFilter {
       beforeRequest(request);
     }
     try {
-      //keep timestamp
+      // Keep timestamp
       runtime = System.nanoTime();
-      //do the work
+      // Do the work
       filterChain.doFilter(request, response);
     } catch (ServletException | IOException e) {
       throw new FatalException(e);
     } finally {
-      //runtime = end - start
+      // Runtime = end - start
       runtime = System.nanoTime() - runtime;
       if (shouldLog) {
         afterRequest(request, response, runtime);
@@ -57,6 +72,11 @@ public class LogFilter extends OncePerRequestFilter {
     }
   }
 
+  /**
+   * Logs information before processing the request.
+   *
+   * @param request The incoming HTTP servlet request.
+   */
   private void beforeRequest(HttpServletRequest request) {
     var b = getUrlString(">>> ", request);
     var agent = request.getHeader("User-Agent");
@@ -66,6 +86,13 @@ public class LogFilter extends OncePerRequestFilter {
     logWithRightCategory(200, b.toString());
   }
 
+  /**
+   * Logs information after processing the request.
+   *
+   * @param request The incoming HTTP servlet request.
+   * @param response The HTTP servlet response.
+   * @param runtime The runtime of the request processing.
+   */
   private void afterRequest(HttpServletRequest request, HttpServletResponse response, Long runtime) {
     var b = getUrlString("<<< ", request);
     var logStatus = HttpServletResponse.SC_INTERNAL_SERVER_ERROR;
@@ -82,11 +109,16 @@ public class LogFilter extends OncePerRequestFilter {
     logWithRightCategory(logStatus, b.toString());
   }
 
+  /**
+   * Populates the Mapped Diagnostic Context (MDC) with request-related information.
+   *
+   * @param request The incoming HTTP servlet request.
+   */
   private void populateMDC(HttpServletRequest request) {
     var forwarded = request.getHeader("X-Forwarded-For");
-    //ip of client
+    // IP of client
     MDC.put("ip", forwarded != null ? forwarded : request.getRemoteAddr());
-    //correlation-id if none is set
+    // Correlation-id if none is set
     if (MDC.get("r") == null) {
       MDC.put("r", generateRequestId());
     }
@@ -96,12 +128,24 @@ public class LogFilter extends OncePerRequestFilter {
     MDC.put("http_request_ua", request.getHeader("User-Agent"));
   }
 
+  /**
+   * Generates a random UUID for request correlation.
+   *
+   * @return The generated UUID.
+   */
   private String generateRequestId() {
     var uuid = UUID.randomUUID().toString();
     uuid = uuid.substring(uuid.lastIndexOf("-") + 1);
     return uuid;
   }
 
+  /**
+   * Constructs the URL string for logging.
+   *
+   * @param prefix The prefix to prepend to the URL string.
+   * @param request The incoming HTTP servlet request.
+   * @return The constructed URL string.
+   */
   private StringBuilder getUrlString(String prefix, HttpServletRequest request) {
     var b = new StringBuilder(prefix)
         .append(request.getMethod())
@@ -114,17 +158,29 @@ public class LogFilter extends OncePerRequestFilter {
     return b;
   }
 
+  /**
+   * Determines whether the request should be logged based on the request URL.
+   *
+   * @param request The incoming HTTP servlet request.
+   * @return true if the request should be logged; otherwise, false.
+   */
   private boolean shouldLog(HttpServletRequest request) {
-    //Log everything in TRACE
+    // Log everything in TRACE
     if (LOG.isTraceEnabled()) {
       return true;
     }
 
-    //is the url muted?
+    // Is the URL muted?
     var url = request.getRequestURI();
     return MUTED_PATHS.stream().noneMatch(url::startsWith);
   }
 
+  /**
+   * Logs messages with the appropriate log level based on the HTTP status code.
+   *
+   * @param status The HTTP status code.
+   * @param logMsg The message to log.
+   */
   private void logWithRightCategory(int status, String logMsg) {
     var x = status / 100;
     switch (x) {
@@ -133,5 +189,4 @@ public class LogFilter extends OncePerRequestFilter {
       default -> LOG.error(logMsg);
     }
   }
-
 }

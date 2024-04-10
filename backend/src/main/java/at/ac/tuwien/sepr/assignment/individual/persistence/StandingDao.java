@@ -35,6 +35,7 @@ public interface StandingDao {
    *
    * @param id tournament id
    * @param from the date to look from for standings
+   * @param to the date to look to for standings
    * @return a collection of standings
    */
   Collection<Standing> getPastRankingsFromParticipantsInTournamentWithId(long id, LocalDate from, LocalDate to);

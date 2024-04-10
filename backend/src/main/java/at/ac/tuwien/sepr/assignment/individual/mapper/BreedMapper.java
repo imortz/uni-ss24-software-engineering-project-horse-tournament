@@ -13,9 +13,25 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * Class mapper for breed
+ */
 @Component
 public class BreedMapper {
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+
+  /**
+   * Constructor for breed mapper
+   */
+  public BreedMapper() {
+  }
+
+  /**
+   * Maps breed entity to breed dto
+   *
+   * @param breed entity which should be mapped
+   * @return breed dto
+   */
   public BreedDto entityToDto(Breed breed) {
     LOG.trace("entityToDto({})", breed);
     return new BreedDto(breed.getId(), breed.getName());

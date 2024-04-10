@@ -25,9 +25,18 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+/**
+ * Mapper class for mapping between entity objects and DTOs related to tournaments.
+ */
 @Component
 public class TournamentMapper {
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+
+  /**
+   * Constructor for tournament mapper
+   */
+  public TournamentMapper() {
+  }
 
   /**
    * Convert a tournament entity object to a {@link TournamentListDto}.
@@ -44,10 +53,16 @@ public class TournamentMapper {
     return new TournamentListDto(tournament.getId(), tournament.getName(), tournament.getStartDate(), tournament.getEndDate());
   }
 
+  /**
+   * Convert a collection of standings to a tournament standings tree DTO.
+   *
+   * @param standings the collection of standings to convert
+   * @return the converted tournament standings tree DTO
+   */
   public TournamentStandingsTreeDto standingsCollectionToStandingsTreeDto(Collection<Standing> standings) {
     LOG.trace("standingsCollectionToStandingsTreeDto({})", standings);
 
-    // tournament winner if exists
+    // Find tournament winner if exists
     var winner = standings.stream().filter(p -> p.getRoundReached() == 3).findFirst().orElse(null);
 
     return new TournamentStandingsTreeDto(
@@ -88,6 +103,12 @@ public class TournamentMapper {
     return branches;
   }
 
+  /**
+   * Convert a participant entity object to a participant DTO.
+   *
+   * @param p the participant to convert
+   * @return the converted participant DTO
+   */
   public ParticipantDto entityToDetail(Participant p) {
     LOG.trace("entityToDetail({})", p);
 
@@ -97,7 +118,13 @@ public class TournamentMapper {
     return new ParticipantDto(p.getId(), p.getHorseId(), p.getName(), p.getDateOfBirth());
   }
 
-
+  /**
+   * Convert a tournament standings tree DTO to a collection of standings DTOs.
+   *
+   * @param standingsTreeDto the tournament standings tree DTO to convert
+   * @param validationErrors the list to populate with any validation errors encountered during conversion
+   * @return the collection of standings DTOs
+   */
   public Collection<StandingDto> standingsTreeDtoToStandingsCollection(TournamentStandingsTreeDto standingsTreeDto, List<String> validationErrors) {
     LOG.trace("standingsTreeDtoToStandingsCollection({}, {})", standingsTreeDto, validationErrors);
 
@@ -135,7 +162,7 @@ public class TournamentMapper {
     if (s != null) {
 
       if (node.branches() == null) {
-        // first round
+        // First round
 
         if (horseToEntryNumber.containsKey(s.horseId())) {
           validationErrors.add(

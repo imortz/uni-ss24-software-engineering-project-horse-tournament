@@ -28,6 +28,9 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+/**
+ * Service implementation for handling tournament-related operations.
+ */
 @Service
 public class TournamentServiceImpl implements TournamentService {
 
@@ -40,6 +43,15 @@ public class TournamentServiceImpl implements TournamentService {
 
   private final TournamentValidator validator;
 
+  /**
+   * Constructs a new TournamentServiceImpl with the specified dependencies.
+   *
+   * @param tournamentDao  the DAO for tournament operations
+   * @param mapper         the mapper for DTO-entity conversion
+   * @param standingDao    the DAO for standing operations
+   * @param participantDao the DAO for participant operations
+   * @param validator      the validator for tournament operations
+   */
   public TournamentServiceImpl(TournamentDao tournamentDao, TournamentMapper mapper, StandingDao standingDao, ParticipantDao participantDao,
                                TournamentValidator validator) {
     this.dao = tournamentDao;
@@ -92,7 +104,6 @@ public class TournamentServiceImpl implements TournamentService {
   public void update(TournamentStandingsDto standingsDto)
       throws ValidationException, NotFoundException {
     LOG.trace("update({})", standingsDto);
-
 
     var standingsCollection = validator.validate(standingsDto);
 
@@ -165,8 +176,7 @@ public class TournamentServiceImpl implements TournamentService {
         case 6 -> 6;
         case 7 -> 4;
         default ->
-          // case 8
-          2;
+          2; // case 8
       };
 
       standingsCollection.add(new Standing(p, entryNumber, 0));

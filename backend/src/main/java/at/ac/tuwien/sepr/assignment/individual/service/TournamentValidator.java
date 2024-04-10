@@ -18,6 +18,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Validates tournament-related data.
+ */
 @Component
 public class TournamentValidator {
 
@@ -26,16 +29,21 @@ public class TournamentValidator {
 
   private final TournamentMapper mapper;
 
+  /**
+   * Constructs a new TournamentValidator with the specified mapper.
+   *
+   * @param mapper the mapper for DTO-entity conversion
+   */
   public TournamentValidator(TournamentMapper mapper) {
     this.mapper = mapper;
   }
 
   /**
-   * Checks for errors in new standings
+   * Validates the new standings for a tournament.
    *
-   * @param newStandings the new standings which should be validated
+   * @param newStandings the new standings to validate
    * @return a collection of valid tournament standings
-   * @throws ValidationException if new standings are not valid
+   * @throws ValidationException if the new standings are not valid
    */
   public Collection<StandingDto> validate(TournamentStandingsDto newStandings)
       throws ValidationException {
@@ -55,7 +63,12 @@ public class TournamentValidator {
     return standingCollection;
   }
 
-
+  /**
+   * Validates a tournament creation request.
+   *
+   * @param tournamentCreateDto the DTO representing the tournament creation request
+   * @throws ValidationException if the request is not valid
+   */
   public void validate(TournamentCreateDto tournamentCreateDto) throws ValidationException {
     LOG.trace("validate({})", tournamentCreateDto);
 
@@ -78,7 +91,7 @@ public class TournamentValidator {
     if (tournamentCreateDto.participants() == null) {
       validationErrors.add("The participants are required");
     } else if (tournamentCreateDto.participants().length != 8) {
-      validationErrors.add("A tournament can must have exactly 8 participants");
+      validationErrors.add("A tournament must have exactly 8 participants");
     }
 
     if (tournamentCreateDto.startDate() != null && tournamentCreateDto.endDate() != null

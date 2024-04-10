@@ -32,6 +32,10 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
+/**
+ * Implementation of the HorseDao interface using JDBC.
+ * Handles database operations related to horse entities using JDBC.
+ */
 @Repository
 public class HorseJdbcDao implements HorseDao {
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -66,6 +70,12 @@ public class HorseJdbcDao implements HorseDao {
   private final NamedParameterJdbcTemplate jdbcNamed;
   private final SimpleJdbcInsert insertHorse;
 
+  /**
+   * Constructor for HorseJdbcDao.
+   *
+   * @param jdbcNamed    The JDBC template for executing named parameter queries.
+   * @param jdbcTemplate The JDBC template for executing SQL queries.
+   */
   public HorseJdbcDao(
       NamedParameterJdbcTemplate jdbcNamed,
       JdbcTemplate jdbcTemplate) {

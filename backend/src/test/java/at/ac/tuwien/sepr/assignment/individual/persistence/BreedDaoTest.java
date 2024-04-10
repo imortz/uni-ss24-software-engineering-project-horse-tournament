@@ -21,48 +21,58 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
+/**
+ * Tests for the BreedDao class.
+ */
 @ActiveProfiles({"test", "datagen"})
 @SpringBootTest
 public class BreedDaoTest extends TestBase {
   @Autowired
   BreedDao dao;
 
+  /**
+   * Test to verify that searching for one existing breed successfully finds the breed.
+   */
   @Test
   public void searchForOneExistingBreedSuccessfullyFindsBreed() {
     var foundBreeds = dao.findBreedsById(Set.of(-1L));
     assertNotNull(foundBreeds);
-    // This assert is a bit verbose. Just matching the containing elements is enough
-    assertAll(
-        () -> assertThat(foundBreeds).isNotEmpty(),
-        () -> assertThat(foundBreeds.size()).isEqualTo(1),
-        () -> assertThat(foundBreeds)
-            .usingRecursiveFieldByFieldElementComparator()
-            .containsExactlyInAnyOrder((new Breed()).setId(-1).setName("Andalusian"))
-    );
+    assertThat(foundBreeds)
+        .usingRecursiveFieldByFieldElementComparator()
+        .containsExactlyInAnyOrder((new Breed()).setId(-1).setName("Andalusian"));
   }
 
 
+  /**
+   * Test to verify that searching for three existing breeds successfully finds the breeds.
+   */
   @Test
   public void searchForThreeExistingBreedSuccessfullyFindsThreeBreeds() {
     var foundBreeds = dao.findBreedsById(Set.of(-1L, -3L, -11L));
     assertNotNull(foundBreeds);
     assertThat(foundBreeds)
-            .usingRecursiveFieldByFieldElementComparator()
-            .containsExactlyInAnyOrder(
-                    (new Breed()).setId(-1).setName("Andalusian"),
-                    (new Breed()).setId(-3).setName("Arabian"),
-                    (new Breed()).setId(-11).setName("Lipizzaner"));
+        .usingRecursiveFieldByFieldElementComparator()
+        .containsExactlyInAnyOrder(
+            (new Breed()).setId(-1).setName("Andalusian"),
+            (new Breed()).setId(-3).setName("Arabian"),
+            (new Breed()).setId(-11).setName("Lipizzaner"));
   }
 
+  /**
+   * Test to verify that searching for one existing and one non-existing breed successfully finds the existing breed.
+   */
   @Test
   public void searchForOneExistingAndOneNonexistingBreedSuccessfullyFindsExistingBreed() {
     var foundBreeds = dao.findBreedsById(Set.of(-1L, -99999L));
     assertNotNull(foundBreeds);
     assertThat(foundBreeds)
-            .usingRecursiveFieldByFieldElementComparator()
-            .containsExactlyInAnyOrder((new Breed()).setId(-1).setName("Andalusian"));
+        .usingRecursiveFieldByFieldElementComparator()
+        .containsExactlyInAnyOrder((new Breed()).setId(-1).setName("Andalusian"));
   }
 
+  /**
+   * Test to verify that searching for one non-existing breed successfully finds nothing.
+   */
   @Test
   public void searchForOneNonexistingBreedSuccessfullyFindsNothing() {
     var foundBreeds = dao.findBreedsById(Set.of(-99999L));

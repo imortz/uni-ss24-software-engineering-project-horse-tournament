@@ -21,6 +21,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
+/**
+ * Tests for the HorseDao class.
+ */
 @ActiveProfiles({"test", "datagen"})
 // enable "test" spring profile during test execution in order to pick up configuration from application-test.yml
 @SpringBootTest
@@ -29,12 +32,21 @@ public class HorseDaoTest extends TestBase {
   @Autowired
   HorseDao horseDao;
 
+  /**
+   * Valid horse data for testing.
+   */
   private static final HorseDetailDto validHorseData =
       new HorseDetailDto(null, "Lena", Sex.FEMALE, LocalDate.of(2003, 8, 19), 1.6F, 200, new BreedDto(-15, "Shetland Pony"));
 
+  /**
+   * Invalid horse data for testing (weight exceeds maximum).
+   */
   private static final HorseDetailDto
       invalidHorseData_TooHeavy = new HorseDetailDto(null, "Lena", Sex.FEMALE, LocalDate.of(2003, 8, 19), 1.6F, 3000, new BreedDto(-15, "Shetland Pony"));
 
+  /**
+   * Test to verify searching horses by breed "Wel".
+   */
   @Test
   public void searchByBreedWelFindsThreeHorses() {
     var searchDto = new HorseSearchDto(null, null, null, null, "Wel", null);
@@ -69,6 +81,9 @@ public class HorseDaoTest extends TestBase {
                 .setBreedId(-20L));
   }
 
+  /**
+   * Test to verify searching horses by birth date between 2017 and 2018.
+   */
   @Test
   public void searchByBirthDateBetween2017And2018ReturnsFourHorses() {
     var searchDto = new HorseSearchDto(null, null,
@@ -115,6 +130,9 @@ public class HorseDaoTest extends TestBase {
                 .setBreedId(-19L));
   }
 
+  /**
+   * Test to verify saving a horse with valid data.
+   */
   @Test
   public void save_whenGivenValidData_shouldReturn() {
     var h = horseDao.save(validHorseData);
@@ -133,11 +151,17 @@ public class HorseDaoTest extends TestBase {
         );
   }
 
+  /**
+   * Test to verify deleting a horse when given an invalid ID.
+   */
   @Test
   public void delete_whenGivenInvalidId_shouldThrow() {
     assertThrows(NotFoundException.class, () -> horseDao.delete(1));
   }
 
+  /**
+   * Test to verify getting a horse by ID when the ID is valid.
+   */
   @Test
   public void getById_whenGivenValidID_shouldReturn() {
     var horse = assertDoesNotThrow(() -> horseDao.getById(-1));
@@ -155,12 +179,13 @@ public class HorseDaoTest extends TestBase {
         );
   }
 
+  /**
+   * Test to verify deleting a horse when given a valid ID.
+   */
   @Test
   public void delete_whenGivenValidId_entityShouldNotExistInDb() {
     assertDoesNotThrow(() -> horseDao.delete(-20));
 
     assertThrows(NotFoundException.class, () -> horseDao.getById(-20));
   }
-
-
 }

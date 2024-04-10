@@ -4,19 +4,31 @@ import at.ac.tuwien.sepr.assignment.individual.dto.BreedDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.BreedSearchDto;
 import at.ac.tuwien.sepr.assignment.individual.mapper.BreedMapper;
 import at.ac.tuwien.sepr.assignment.individual.persistence.BreedDao;
+
 import java.lang.invoke.MethodHandles;
 import java.util.Set;
 import java.util.stream.Stream;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+/**
+ * Implementation of the BreedService interface.
+ * Provides methods for retrieving breed information.
+ */
 @Service
 public class BreedServiceImpl implements BreedService {
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
   private BreedDao dao;
   private BreedMapper mapper;
 
+  /**
+   * Constructor for BreedServiceImpl.
+   *
+   * @param dao    The data access object for retrieving breed information.
+   * @param mapper The mapper for converting between breed entities and DTOs.
+   */
   public BreedServiceImpl(BreedDao dao, BreedMapper mapper) {
     this.dao = dao;
     this.mapper = mapper;

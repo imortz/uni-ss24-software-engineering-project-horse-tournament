@@ -1,9 +1,11 @@
 package at.ac.tuwien.sepr.assignment.individual.persistence;
 
 import jakarta.annotation.PostConstruct;
+
 import java.lang.invoke.MethodHandles;
 import java.sql.SQLException;
 import javax.sql.DataSource;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
@@ -23,11 +25,18 @@ public class DataGeneratorBean {
 
   /**
    * Executed once when the component is instantiated. Inserts some dummy data.
+   *
+   * @param dataSource data source
    */
   public DataGeneratorBean(DataSource dataSource) {
     this.dataSource = dataSource;
   }
 
+  /**
+   * Generates data
+   *
+   * @throws SQLException iff sql error happens while execution
+   */
   @PostConstruct
   public void generateData() throws SQLException {
     LOGGER.info("Generating data…");
@@ -37,6 +46,11 @@ public class DataGeneratorBean {
     }
   }
 
+  /**
+   * Clears data
+   *
+   * @throws SQLException iff sql error happens while execution
+   */
   public void clearData() throws SQLException {
     LOGGER.info("Clearing data…");
     try (var connection = dataSource.getConnection()) {

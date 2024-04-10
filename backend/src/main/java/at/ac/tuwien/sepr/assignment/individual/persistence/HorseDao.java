@@ -57,6 +57,7 @@ public interface HorseDao {
    *
    * @param id id of to be deleted horse
    * @throws NotFoundException if the horse with the given ID does not exist in the persistent data store
+   * @throws ConflictException if the horse already participates in a tournament
    */
   void delete(long id) throws NotFoundException, ConflictException;
 

@@ -3,18 +3,24 @@ package at.ac.tuwien.sepr.assignment.individual.persistence.impl;
 import at.ac.tuwien.sepr.assignment.individual.dto.BreedSearchDto;
 import at.ac.tuwien.sepr.assignment.individual.entity.Breed;
 import at.ac.tuwien.sepr.assignment.individual.persistence.BreedDao;
+
 import java.lang.invoke.MethodHandles;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.namedparam.BeanPropertySqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+/**
+ * Implementation of BreedDao for JDBC.
+ * Handles database operations related to breed entities using JDBC.
+ */
 @Repository
 public class BreedJdbcDao implements BreedDao {
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -31,6 +37,11 @@ public class BreedJdbcDao implements BreedDao {
 
   private final NamedParameterJdbcTemplate jdbcTemplate;
 
+  /**
+   * Constructor for BreedJdbcDao.
+   *
+   * @param jdbcTemplate The JDBC template for executing SQL queries.
+   */
   public BreedJdbcDao(NamedParameterJdbcTemplate jdbcTemplate) {
     this.jdbcTemplate = jdbcTemplate;
   }
@@ -58,12 +69,19 @@ public class BreedJdbcDao implements BreedDao {
     return jdbcTemplate.query(query, new BeanPropertySqlParameterSource(searchParams), this::mapRow);
   }
 
+  /**
+   * Maps a row in the database result set to a Breed object.
+   *
+   * @param resultSet The result set containing breed information from the database.
+   * @param i         The current row index.
+   * @return A Breed object mapped from the current row in the result set.
+   * @throws SQLException if a database access error occurs.
+   */
   private Breed mapRow(ResultSet resultSet, int i) throws SQLException {
     LOG.trace("mapRow({}, {})", resultSet, i);
 
     return new Breed()
         .setId(resultSet.getLong("id"))
-        .setName(resultSet.getString("name"))
-        ;
+        .setName(resultSet.getString("name"));
   }
 }

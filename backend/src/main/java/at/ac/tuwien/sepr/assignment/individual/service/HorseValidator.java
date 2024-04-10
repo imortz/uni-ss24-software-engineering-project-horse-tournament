@@ -12,14 +12,29 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+/**
+ * Component responsible for validating horse data and checking for conflicts.
+ */
 @Component
 public class HorseValidator {
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
   private final BreedService breedService;
+
+  /**
+   * Constructor for HorseValidator.
+   *
+   * @param breedService The service for managing horse breeds.
+   */
   public HorseValidator(BreedService breedService) {
     this.breedService = breedService;
   }
 
+  /**
+   * Validates the given horse data.
+   *
+   * @param horse The horse data to validate.
+   * @throws ValidationException If the validation fails, containing validation error messages.
+   */
   public void validate(HorseDetailDto horse) throws ValidationException {
     LOG.trace("validate({})", horse);
     List<String> validationErrors = new ArrayList<>();
@@ -60,7 +75,12 @@ public class HorseValidator {
 
   }
 
-
+  /**
+   * Checks for conflicts in the given horse data.
+   *
+   * @param horse The horse data to check for conflicts.
+   * @throws ConflictException If conflicts are found, containing conflict error messages.
+   */
   public void checkConflicts(HorseDetailDto horse) throws ConflictException {
     LOG.trace("checkConflicts({})", horse);
     List<String> conflicts = new ArrayList<>();
@@ -75,6 +95,12 @@ public class HorseValidator {
 
   }
 
+  /**
+   * Checks if a breed with the given ID exists.
+   *
+   * @param breedId The ID of the breed to check.
+   * @return True if the breed exists, false otherwise.
+   */
   private boolean doesBreedExist(long breedId) {
     return breedService.allBreeds().anyMatch(b -> b.id() == breedId);
   }

@@ -13,6 +13,7 @@ Vergessen Sie nicht im Projekt ihren Namen und Matrikelnummer zu ersetzen.
 
 | Datum | Startzeit | Dauer | Story-ID | Tätigkeit |
 |-------|-----------|-------|----------|-----------|
+| 10/04/2024 | 14:39:01 | 02:05:39 | 10 | Add JavaDoc to undocumented classes
 | 10/04/2024 | 13:07:03 | 00:31:59 | 19 | Add confirm delete dialog in horse list component
 | 10/04/2024 | 00:07:00 | 00:38:20 | 11 | Import time tracking and insert in README.md |
 | 09/04/2024 | 23:56:40 | 00:10:26 | 27 | Create more test data |
@@ -56,4 +57,4 @@ Vergessen Sie nicht im Projekt ihren Namen und Matrikelnummer zu ersetzen.
 | 06/03/2024 | 08:52:51 | 02:49:25 | 1 | Add post mapping to horse endpoint, add save method to horse service and horse dao |
 | 05/03/2024 | 10:31:44 | 03:46:47 | 1 | Understanding front- and backend Interaction for creating horses |
 
-**Gesamtsumme der Zeit**: 68h 
+**Gesamtsumme der Zeit**: 70,5h 

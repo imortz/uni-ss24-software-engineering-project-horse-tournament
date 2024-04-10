@@ -24,6 +24,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.lang.invoke.MethodHandles;
 import java.util.stream.Stream;
 
+/**
+ * REST endpoint for handling tournament-related requests.
+ */
 @RestController
 @RequestMapping(path = TournamentEndpoint.BASE_PATH)
 public class TournamentEndpoint {
@@ -33,10 +36,21 @@ public class TournamentEndpoint {
 
   private final TournamentService service;
 
+  /**
+   * Constructs a new TournamentEndpoint with the specified tournament service.
+   *
+   * @param service the tournament service to use
+   */
   public TournamentEndpoint(TournamentService service) {
     this.service = service;
   }
 
+  /**
+   * Search for tournaments based on the provided search parameters.
+   *
+   * @param searchParameters the search parameters
+   * @return a stream of tournament list DTOs
+   */
   @GetMapping
   public Stream<TournamentListDto> searchTournaments(TournamentSearchDto searchParameters) {
     LOG.info("GET " + BASE_PATH);
@@ -44,6 +58,12 @@ public class TournamentEndpoint {
     return service.search(searchParameters);
   }
 
+  /**
+   * Create a new tournament.
+   *
+   * @param tournamentCreatDto the DTO containing information about the tournament to create
+   * @throws ValidationException if the tournament creation request is invalid
+   */
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   public void create(@RequestBody TournamentCreateDto tournamentCreatDto) throws ValidationException {
@@ -52,12 +72,26 @@ public class TournamentEndpoint {
     this.service.save(tournamentCreatDto);
   }
 
+  /**
+   * Get tournament standings by ID.
+   *
+   * @param id the ID of the tournament
+   * @return the tournament standings DTO
+   * @throws NotFoundException if the tournament with the specified ID is not found
+   */
   @GetMapping("{id}")
   public TournamentStandingsDto getById(@PathVariable long id) throws NotFoundException {
     LOG.info("GET " + BASE_PATH + "/{}", id);
     return this.service.getById(id);
   }
 
+  /**
+   * Update tournament standings.
+   *
+   * @param standingsDto the DTO containing updated tournament standings
+   * @throws ValidationException if the tournament standings update request is invalid
+   * @throws NotFoundException if the tournament with the specified ID is not found
+   */
   @PutMapping
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void update(@RequestBody TournamentStandingsDto standingsDto)
@@ -67,10 +101,17 @@ public class TournamentEndpoint {
     this.service.update(standingsDto);
   }
 
+  /**
+   * Get first round standings for a tournament by ID.
+   *
+   * @param id the ID of the tournament
+   * @return the tournament standings DTO for the first round
+   * @throws NotFoundException if the tournament with the specified ID is not found
+   */
   @GetMapping("first-round/{id}")
   public TournamentStandingsDto getFirstRoundStandings(@PathVariable long id)
       throws NotFoundException {
-    LOG.info("GET " + BASE_PATH + " /first-round" + "/{}", id);
+    LOG.info("GET " + BASE_PATH + "/first-round" + "/{}", id);
 
     return this.service.getFirstRoundStandingsForTournamentById(id);
   }

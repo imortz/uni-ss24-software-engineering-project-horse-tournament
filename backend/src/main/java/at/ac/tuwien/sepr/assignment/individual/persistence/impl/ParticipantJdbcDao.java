@@ -14,13 +14,24 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * JDBC implementation of the ParticipantDao interface.
+ * Handles persistence operations for participant entities using JDBC.
+ */
 @Repository
 public class ParticipantJdbcDao implements ParticipantDao {
+  /**
+   * logger
+   */
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+  /**
+   * table name
+   */
   public static final String TABLE_NAME = "participant";
 
   private static final String SQL_SEARCH_BY_TOURNAMENT_ID = "SELECT p.id as id, h.id as horse_id, h.name as name, h.date_of_birth as date_of_birth FROM "
@@ -32,6 +43,11 @@ public class ParticipantJdbcDao implements ParticipantDao {
   private final SimpleJdbcInsert insertParticipant;
 
 
+  /**
+   * Constructs a new ParticipantJdbcDao with the specified JDBC template.
+   *
+   * @param jdbcTemplate the JDBC template to use for database operations
+   */
   public ParticipantJdbcDao(JdbcTemplate jdbcTemplate) {
     this.jdbcTemplate = jdbcTemplate;
     this.insertParticipant = new SimpleJdbcInsert(jdbcTemplate)
