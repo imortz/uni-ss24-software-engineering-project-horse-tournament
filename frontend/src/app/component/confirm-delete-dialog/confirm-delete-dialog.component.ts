@@ -10,9 +10,10 @@ export class ConfirmDeleteDialogComponent implements OnInit {
   @Input() deleteWhat = '?';
   @Output() confirm = new EventEmitter<void>();
 
+  @HostBinding('id') id: string = "app-confirm-delete-dialog"
   @HostBinding('class') cssClass = 'modal fade';
 
-  constructor() { }
+  constructor() {}
 
   ngOnInit(): void {
   }

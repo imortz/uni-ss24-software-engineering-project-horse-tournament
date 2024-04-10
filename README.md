@@ -13,6 +13,7 @@ Vergessen Sie nicht im Projekt ihren Namen und Matrikelnummer zu ersetzen.
 
 | Datum | Startzeit | Dauer | Story-ID | Tätigkeit |
 |-------|-----------|-------|----------|-----------|
+| 10/04/2024 | 13:07:03 | 00:31:59 | 19 | Add confirm delete dialog in horse list component
 | 10/04/2024 | 00:07:00 | 00:38:20 | 11 | Import time tracking and insert in README.md |
 | 09/04/2024 | 23:56:40 | 00:10:26 | 27 | Create more test data |
 | 09/04/2024 | 21:42:54 | 02:13:45 | 24 | Remove redundant save of standings in backend |

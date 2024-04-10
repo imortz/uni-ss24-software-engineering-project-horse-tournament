@@ -20,11 +20,12 @@ export class HorseComponent implements OnInit {
   searchBornLatest: string | null = null;
   horseForDeletion: Horse | undefined;
   searchChangedObservable = new Subject<void>();
+  deleteWhat!: HorseListDto;
 
   constructor(
     private service: HorseService,
     private breedService: BreedService,
-    private notification: ToastrService,
+    private notification: ToastrService
   ) { }
 
   ngOnInit(): void {
@@ -83,5 +84,8 @@ export class HorseComponent implements OnInit {
         errors.forEach(error => this.notification.error(error))
       }
     })
+  }
+
+  openDialog() {
   }
 }
