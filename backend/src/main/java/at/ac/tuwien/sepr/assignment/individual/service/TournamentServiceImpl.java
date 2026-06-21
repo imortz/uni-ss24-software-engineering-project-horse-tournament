@@ -28,6 +28,9 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+/**
+ * Service implementation for handling tournament-related operations.
+ */
 @Service
 public class TournamentServiceImpl implements TournamentService {
 
@@ -40,6 +43,15 @@ public class TournamentServiceImpl implements TournamentService {
 
   private final TournamentValidator validator;
 
+  /**
+   * Constructs a new TournamentServiceImpl with the specified dependencies.
+   *
+   * @param tournamentDao  the DAO for tournament operations
+   * @param mapper         the mapper for DTO-entity conversion
+   * @param standingDao    the DAO for standing operations
+   * @param participantDao the DAO for participant operations
+   * @param validator      the validator for tournament operations
+   */
   public TournamentServiceImpl(TournamentDao tournamentDao, TournamentMapper mapper, StandingDao standingDao, ParticipantDao participantDao,
                                TournamentValidator validator) {
     this.dao = tournamentDao;
@@ -51,12 +63,17 @@ public class TournamentServiceImpl implements TournamentService {
 
   @Override
   public Stream<TournamentListDto> search(TournamentSearchDto searchParameters) {
+    LOG.trace("search({})", searchParameters);
+
     return dao.search(searchParameters).stream().map(mapper::entityToListDto);
   }
 
   @Override
   public void save(TournamentCreateDto tournamentCreateDto) throws ValidationException {
     LOG.trace("save({})", tournamentCreateDto);
+
+    // Validate tournament
+    validator.validate(tournamentCreateDto);
 
     // Saves tournament
     var tournament = dao.save(tournamentCreateDto);
@@ -88,7 +105,6 @@ public class TournamentServiceImpl implements TournamentService {
       throws ValidationException, NotFoundException {
     LOG.trace("update({})", standingsDto);
 
-
     var standingsCollection = validator.validate(standingsDto);
 
     // Remove all old standings
@@ -107,6 +123,8 @@ public class TournamentServiceImpl implements TournamentService {
 
     var standings = standingDao.getPastRankingsFromParticipantsInTournamentWithId(id, tournament.getStartDate().minusMonths(12), tournament.getStartDate());
 
+    LOG.trace("standings: {}", standings);
+
     Map<String, Integer> ranking = standings.stream()
         .map(s -> {
           var inc = 0;
@@ -123,7 +141,7 @@ public class TournamentServiceImpl implements TournamentService {
             default:
               break;
           }
-          return new AbstractMap.SimpleEntry<>(s.getParticipant().getName(), inc);
+          return new AbstractMap.SimpleEntry<>(s.getParticipant().getHorseId() + " " + s.getParticipant().getName(), inc);
         })
         .collect(Collectors.groupingBy(AbstractMap.SimpleEntry::getKey, Collectors.summingInt(AbstractMap.SimpleEntry::getValue)));
 
@@ -132,22 +150,22 @@ public class TournamentServiceImpl implements TournamentService {
         // Sort descending by points and names
         Comparator.comparingInt((Map.Entry<String, Integer> e) -> e.getValue())
             .reversed()
-            .thenComparing(Map.Entry::getKey)
+            .thenComparing(e -> e.getKey().split(" ")[1])
     ).map(Map.Entry::getKey).toList());
 
     var participants = participantDao.getAllByTournamentId(id).stream().sorted(Comparator.comparing(Participant::getName)).toList();
 
     // Add participants to ranking which have never been in a tournament in the past 12 months
     for (var p : participants) {
-      if (!sortedRanking.contains(p.getName())) {
-        sortedRanking.addLast(p.getName());
+      if (!sortedRanking.contains(p.getHorseId() + " " + p.getName())) {
+        sortedRanking.addLast(p.getHorseId() + " " + p.getName());
       }
     }
 
     Collection<Standing> standingsCollection = new ArrayList<>();
     // Create standings from position in sorted ranking list
     for (var p : participants) {
-      var nameIndex = sortedRanking.indexOf(p.getName()) + 1;
+      var nameIndex = sortedRanking.indexOf(p.getHorseId() + " " + p.getName()) + 1;
 
       int entryNumber = switch (nameIndex) {
         case 1 -> 1;
@@ -158,14 +176,13 @@ public class TournamentServiceImpl implements TournamentService {
         case 6 -> 6;
         case 7 -> 4;
         default ->
-          // case 8
-          2;
+          2; // case 8
       };
 
       standingsCollection.add(new Standing(p, entryNumber, 0));
     }
 
-    LOG.trace("Ranking by names: " + sortedRanking);
+    LOG.debug("Ranking by names: {}", sortedRanking);
 
     return new TournamentStandingsDto(tournament.getId(), tournament.getName(),
         participants.stream().map(mapper::entityToDetail)

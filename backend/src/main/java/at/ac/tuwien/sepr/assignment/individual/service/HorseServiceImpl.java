@@ -22,6 +22,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+/**
+ * Implementation of the HorseService interface providing operations related to horses.
+ */
 @Service
 public class HorseServiceImpl implements HorseService {
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -29,6 +32,13 @@ public class HorseServiceImpl implements HorseService {
   private final HorseMapper mapper;
   private final HorseValidator validator;
 
+  /**
+   * Constructor for HorseServiceImpl.
+   *
+   * @param dao       The data access object for horses.
+   * @param mapper    The mapper for converting between horse entities and DTOs.
+   * @param validator The validator for horse data.
+   */
   public HorseServiceImpl(HorseDao dao, HorseMapper mapper, HorseValidator validator) {
     this.dao = dao;
     this.mapper = mapper;
@@ -37,6 +47,8 @@ public class HorseServiceImpl implements HorseService {
 
   @Override
   public Stream<HorseListDto> search(HorseSearchDto searchParameters) {
+    LOG.trace("search({})", searchParameters);
+
     var horses = dao.search(searchParameters);
     // First get all breed ids…
     var breeds = horses.stream()
@@ -50,7 +62,6 @@ public class HorseServiceImpl implements HorseService {
         .map(horse -> mapper.entityToListDto(horse, breedsPerId));
   }
 
-
   @Override
   public HorseDetailDto update(HorseDetailDto horse) throws NotFoundException, ValidationException, ConflictException {
     LOG.trace("update({})", horse);
@@ -62,7 +73,6 @@ public class HorseServiceImpl implements HorseService {
     LOG.trace("{}", breed);
     return mapper.entityToDetailDto(updatedHorse, breed);
   }
-
 
   @Override
   public HorseDetailDto getById(long id) throws NotFoundException {

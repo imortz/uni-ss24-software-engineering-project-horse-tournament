@@ -19,9 +19,19 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.Collection;
 
+/**
+ * JDBC implementation of the StandingDao interface.
+ * Handles persistence operations for standing entities using JDBC.
+ */
 @Repository
 public class StandingJdbcDao implements StandingDao {
+  /**
+   * logger
+   */
   private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+  /**
+   * table name
+   */
   public static final String TABLE_NAME = "standing";
 
   private static final String SQL_SEARCH_STANDINGS_BY_TOURNAMENT_ID = "SELECT * FROM " + TABLE_NAME
@@ -29,7 +39,7 @@ public class StandingJdbcDao implements StandingDao {
       + " INNER JOIN horse h ON horse_id = h.id WHERE tournament_id = ?";
 
   private static final String SQL_LIMITED_SEARCH_STANDINGS_BY_TOURNAMENT_ID = "SELECT p.id as id, h.id as horse_id, h.name as name"
-      + ", s.entry_number as entry_number, h.date_of_birth as date_of_birth, MAX(s.round_reached) as round_reached FROM standing s"
+      + ", s.entry_number as entry_number, h.date_of_birth as date_of_birth, s.round_reached as round_reached FROM standing s"
       + " INNER JOIN participant p ON p.id = s.participant_id"
       + " INNER JOIN tournament t ON t.id = p.tournament_id"
       + " INNER JOIN horse h ON h.id = p.horse_id"
@@ -37,8 +47,6 @@ public class StandingJdbcDao implements StandingDao {
       + " AND t.start_date >= :from"
       + " AND t.start_date < :to"
       + " GROUP BY h.id, t.id";
-
-
 
   private static final String SQL_INSERT = "INSERT INTO " + TABLE_NAME
       + " (participant_id, entry_number, round_reached)"
@@ -51,6 +59,12 @@ public class StandingJdbcDao implements StandingDao {
   private final JdbcTemplate jdbcTemplate;
   private final NamedParameterJdbcTemplate jdbcNamed;
 
+  /**
+   * Constructs a new StandingJdbcDao with the specified JDBC template.
+   *
+   * @param jdbcNamed     the named parameter JDBC template to use for database operations
+   * @param jdbcTemplate the JDBC template to use for database operations
+   */
   public StandingJdbcDao(
       NamedParameterJdbcTemplate jdbcNamed,
       JdbcTemplate jdbcTemplate) {
@@ -70,8 +84,6 @@ public class StandingJdbcDao implements StandingDao {
           ps.setInt(2, s.entryNumber());
           ps.setInt(3, s.roundReached());
         });
-
-
   }
 
   @Override
@@ -99,6 +111,8 @@ public class StandingJdbcDao implements StandingDao {
   }
 
   private Standing mapRow(ResultSet result, int rownum) throws SQLException {
+    LOG.trace("mapRow({}, {})", result, rownum);
+
     return new Standing(
         mapRowParticipants(result),
         result.getInt("entry_number"),
@@ -106,9 +120,9 @@ public class StandingJdbcDao implements StandingDao {
   }
 
   private Participant mapRowParticipants(ResultSet result) throws SQLException {
+    LOG.trace("mapRowParticipants({})", result);
+
     return new Participant(result.getLong("id"), result.getLong("horse_id"), result.getString("name"),
         result.getDate("date_of_birth").toLocalDate());
   }
-
-
 }

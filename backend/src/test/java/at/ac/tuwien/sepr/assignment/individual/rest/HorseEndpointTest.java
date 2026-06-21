@@ -29,6 +29,9 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 
+/**
+ * Tests for the HorseEndpoint class.
+ */
 @ActiveProfiles({"test", "datagen"}) // enable "test" spring profile during test execution in order to pick up configuration from application-test.yml
 @SpringBootTest
 @EnableWebMvc
@@ -47,6 +50,9 @@ public class HorseEndpointTest extends TestBase {
     this.mockMvc = MockMvcBuilders.webAppContextSetup(webAppContext).build();
   }
 
+  /**
+   * Test to verify that getting a nonexistent URL returns a 404 status code.
+   */
   @Test
   public void gettingNonexistentUrlReturns404() throws Exception {
     mockMvc
@@ -55,6 +61,9 @@ public class HorseEndpointTest extends TestBase {
         ).andExpect(status().isNotFound());
   }
 
+  /**
+   * Test to verify that getting all horses returns the expected result.
+   */
   @Test
   public void gettingAllHorses() throws Exception {
     byte[] body = mockMvc
@@ -78,6 +87,9 @@ public class HorseEndpointTest extends TestBase {
             tuple(-2L, "Hugo", Sex.MALE, LocalDate.of(2020, 2, 20)));
   }
 
+  /**
+   * Test to verify that searching horses by breed "Wel" returns three horses.
+   */
   @Test
   public void searchByBreedWelFindsThreeHorses() throws Exception {
     var body = mockMvc
@@ -104,6 +116,9 @@ public class HorseEndpointTest extends TestBase {
         );
   }
 
+  /**
+   * Test to verify that searching horses by birth date between 2017 and 2018 returns four horses.
+   */
   @Test
   public void searchByBirthDateBetween2017And2018ReturnsFourHorses() throws Exception {
     var body = mockMvc
@@ -136,6 +151,9 @@ public class HorseEndpointTest extends TestBase {
                 "Welsh Cob"));
   }
 
+  /**
+   * Test to verify that posting a valid horse data returns a status of Created (201).
+   */
   @Test
   public void post_whenGivenValidHorseData_responseStatusShouldBeCreated() throws Exception {
     var horse = new HorseDetailDto(null, "Moritz", Sex.MALE, LocalDate.of(2002, 6, 17), 1.76F, 78, new BreedDto(-1, "Andalusian"));
@@ -148,6 +166,9 @@ public class HorseEndpointTest extends TestBase {
         ).andExpect(status().isCreated());
   }
 
+  /**
+   * Test to verify that posting invalid horse data with an invalid height returns an error.
+   */
   @Test
   public void post_whenGivenInvalidHorseHeight_responseShouldContainError() throws Exception {
     var horse = new HorseDetailDto(null, "Lena", Sex.FEMALE, LocalDate.of(2003, 8, 19), 4.5F, 52, new BreedDto(-1, "Andalusian"));
@@ -165,9 +186,12 @@ public class HorseEndpointTest extends TestBase {
     assertNotNull(errorResult);
 
     assertThat(errorResult.errors())
-        .contains("Horse height must be in range 0 to 3 meter");
+        .contains("Horse height must be bigger than 0 and at max 3 m");
   }
 
+  /**
+   * Test to verify that posting invalid horse data with an invalid weight returns an error.
+   */
   @Test
   public void post_whenGivenInvalidHorseWeight_responseShouldContainError() throws Exception {
     var horse = new HorseDetailDto(null, "Lena", Sex.FEMALE, LocalDate.of(2003, 8, 19), 1.6F, 3000, new BreedDto(-1, "Andalusian"));
@@ -185,9 +209,12 @@ public class HorseEndpointTest extends TestBase {
     assertNotNull(errorResult);
 
     assertThat(errorResult.errors())
-        .contains("Horse weight must be in range 0 to 2000 kg");
+        .contains("Horse weight must be bigger than 0 and at max 2000 kg");
   }
 
+  /**
+   * Test to verify that posting invalid horse data with an invalid breed ID returns an error.
+   */
   @Test
   public void post_whenGivenInvalidBreedId_responseShouldContainError() throws Exception {
     var horse = new HorseDetailDto(null, "Lena", Sex.FEMALE, LocalDate.of(2003, 8, 19), 1.6F, 200, new BreedDto(10, "XYZ"));

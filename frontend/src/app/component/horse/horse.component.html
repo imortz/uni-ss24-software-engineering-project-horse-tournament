@@ -104,11 +104,10 @@
         <td>{{horse.breed?.name ?? ""}}</td>
         <td>
           <div class="btn-group">
-            <a class="btn btn-sm responsive-danger-button"
-               (click)="deleteHorse(horse)"
-               aria-label="Delete horse">
+            <button type="button" class="btn btn-sm responsive-danger-button" (click)="this.deleteWhat = horse"
+               data-bs-toggle="modal" data-bs-target="#app-confirm-delete-dialog" aria-label="Delete horse">
               <i class="bi bi-trash"></i>
-            </a>
+            </button>
             <a class="btn btn-sm responsive-info-button"
                [routerLink]="['detail', horse.id]"
                aria-label="Show horse details">
@@ -125,3 +124,4 @@
     </tbody>
   </table>
 </div>
+<app-confirm-delete-dialog [deleteWhat]="this.deleteWhat?.name" (confirm)="deleteHorse(this.deleteWhat)"></app-confirm-delete-dialog>

@@ -194,4 +194,5 @@ export class HorseCreateEditComponent implements OnInit {
     })
   }
 
+  protected readonly console = console;
 }

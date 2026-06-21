@@ -22,6 +22,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * JDBC implementation of the TournamentDao interface.
+ * Handles persistence operations for tournament entities using JDBC.
+ */
 @Repository
 public class TournamentJdbcDao implements TournamentDao {
 
@@ -46,6 +50,12 @@ public class TournamentJdbcDao implements TournamentDao {
   private final NamedParameterJdbcTemplate jdbcNamed;
   private final SimpleJdbcInsert insertTournament;
 
+  /**
+   * Constructs a new TournamentJdbcDao with the specified JDBC template.
+   *
+   * @param jdbcNamed     the named parameter JDBC template to use for database operations
+   * @param jdbcTemplate the JDBC template to use for database operations
+   */
   public TournamentJdbcDao(
       NamedParameterJdbcTemplate jdbcNamed,
       JdbcTemplate jdbcTemplate) {
@@ -98,8 +108,17 @@ public class TournamentJdbcDao implements TournamentDao {
 
   }
 
-
+  /**
+   * Maps a row from the database to a Tournament object.
+   *
+   * @param result the ResultSet containing the data from the database
+   * @param rownum the current row number
+   * @return a Tournament object mapped from the database row
+   * @throws SQLException if an SQL exception occurs
+   */
   private Tournament mapRow(ResultSet result, int rownum) throws SQLException {
+    LOG.trace("mapRow({}, {})", result, rownum);
+
     return new Tournament(result.getLong("id"),
         result.getString("name"),
         result.getDate("start_date").toLocalDate(),

@@ -1,6 +1,8 @@
 package at.ac.tuwien.sepr.assignment.individual.service;
 
 import at.ac.tuwien.sepr.assignment.individual.dto.StandingDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.TournamentCreateDto;
+import at.ac.tuwien.sepr.assignment.individual.dto.TournamentListDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.TournamentStandingsDto;
 import at.ac.tuwien.sepr.assignment.individual.dto.TournamentStandingsTreeDto;
 import at.ac.tuwien.sepr.assignment.individual.exception.ValidationException;
@@ -16,6 +18,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Validates tournament-related data.
+ */
 @Component
 public class TournamentValidator {
 
@@ -24,16 +29,21 @@ public class TournamentValidator {
 
   private final TournamentMapper mapper;
 
+  /**
+   * Constructs a new TournamentValidator with the specified mapper.
+   *
+   * @param mapper the mapper for DTO-entity conversion
+   */
   public TournamentValidator(TournamentMapper mapper) {
     this.mapper = mapper;
   }
 
   /**
-   * Checks for errors in new standings
+   * Validates the new standings for a tournament.
    *
-   * @param newStandings        the new standings which should be validated
+   * @param newStandings the new standings to validate
    * @return a collection of valid tournament standings
-   * @throws ValidationException if new standings are not valid
+   * @throws ValidationException if the new standings are not valid
    */
   public Collection<StandingDto> validate(TournamentStandingsDto newStandings)
       throws ValidationException {
@@ -44,6 +54,7 @@ public class TournamentValidator {
     validateHelper(3, validationErrors, newStandings.tree());
 
     var standingCollection = mapper.standingsTreeDtoToStandingsCollection(newStandings.tree(), validationErrors);
+    LOG.trace("standings: {}, {}", standingCollection.size(), standingCollection);
 
     if (!validationErrors.isEmpty()) {
       throw new ValidationException("Validation of tournament failed", validationErrors);
@@ -52,8 +63,50 @@ public class TournamentValidator {
     return standingCollection;
   }
 
+  /**
+   * Validates a tournament creation request.
+   *
+   * @param tournamentCreateDto the DTO representing the tournament creation request
+   * @throws ValidationException if the request is not valid
+   */
+  public void validate(TournamentCreateDto tournamentCreateDto) throws ValidationException {
+    LOG.trace("validate({})", tournamentCreateDto);
+
+    List<String> validationErrors = new ArrayList<>();
+
+    if (tournamentCreateDto.name() == null) {
+      validationErrors.add("The name of the tournament is required");
+    } else if (tournamentCreateDto.name().length() > 20) {
+      validationErrors.add("The name of the tournament must not be longer than 20 letters.");
+    }
+
+    if (tournamentCreateDto.endDate() == null) {
+      validationErrors.add("The end date is required");
+    }
+
+    if (tournamentCreateDto.startDate() == null) {
+      validationErrors.add("The start date is required");
+    }
+
+    if (tournamentCreateDto.participants() == null) {
+      validationErrors.add("The participants are required");
+    } else if (tournamentCreateDto.participants().length != 8) {
+      validationErrors.add("A tournament must have exactly 8 participants");
+    }
+
+    if (tournamentCreateDto.startDate() != null && tournamentCreateDto.endDate() != null
+        && tournamentCreateDto.endDate().isBefore(tournamentCreateDto.startDate())) {
+      validationErrors.add("The end date %s must be after the start date %s".formatted(tournamentCreateDto.endDate(), tournamentCreateDto.startDate()));
+    }
+
+    if (!validationErrors.isEmpty()) {
+      throw new ValidationException("Validation of tournament failed", validationErrors);
+    }
+
+  }
 
   private void validateHelper(int level, List<String> errors, TournamentStandingsTreeDto current) {
+    LOG.trace("validateHelper({}, {}, {})", level, errors, current);
 
     if (current.branches() == null) {
       // First round

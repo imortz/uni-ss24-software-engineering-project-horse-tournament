@@ -2,50 +2,60 @@ package at.ac.tuwien.sepr.assignment.individual.entity;
 
 import java.util.Objects;
 
-public class Standing implements Comparable<Standing> {
+/**
+ * Represents a standing in a competition.
+ */
+public class Standing {
 
   private Participant participant;
   private Integer entryNumber;
   private Integer roundReached;
 
+  /**
+   * Constructs a new Standing instance.
+   *
+   * @param participant  The participant associated with the standing.
+   * @param entryNumber  The entry number of the participant in the competition.
+   * @param roundReached The round reached by the participant in the competition.
+   */
   public Standing(Participant participant, Integer entryNumber, Integer roundReached) {
     this.participant = participant;
     this.entryNumber = entryNumber;
     this.roundReached = roundReached;
   }
 
+  /**
+   * Gets the participant associated with the standing.
+   *
+   * @return the participant associated with the standing.
+   */
   public Participant getParticipant() {
     return participant;
   }
 
+  /**
+   * Gets the entry number of the participant in the competition.
+   *
+   * @return the entry number of the participant in the competition.
+   */
   public Integer getEntryNumber() {
     return entryNumber;
   }
 
+  /**
+   * Gets the round reached by the participant in the competition.
+   *
+   * @return the round reached by the participant in the competition.
+   */
   public Integer getRoundReached() {
     return roundReached;
   }
 
-  @Override
-  public int compareTo(Standing o) {
-    if (roundReached > o.roundReached) {
-      return 1;
-    } else if (roundReached < o.roundReached) {
-      return -1;
-    }
-
-    // roundReached == o.roundReached
-    if (entryNumber > o.entryNumber) {
-      return 1;
-    } else if (entryNumber < o.entryNumber) {
-      return -1;
-    } else {
-      return 0;
-    }
-
-  }
-
-
+  /**
+   * Returns a string representation of the standing.
+   *
+   * @return a string representation of the standing.
+   */
   @Override
   public String toString() {
     return "Standing{"
@@ -53,23 +63,5 @@ public class Standing implements Comparable<Standing> {
         + ", entryNumber=" + entryNumber
         + ", roundReached=" + roundReached
         + '}';
-  }
-
-  @Override
-  public boolean equals(Object o) {
-    if (this == o) {
-      return true;
-    }
-    if (o == null || getClass() != o.getClass()) {
-      return false;
-    }
-    Standing standing = (Standing) o;
-    return Objects.equals(participant, standing.participant) && Objects.equals(entryNumber, standing.entryNumber)
-        && Objects.equals(roundReached, standing.roundReached);
-  }
-
-  @Override
-  public int hashCode() {
-    return Objects.hash(participant, entryNumber, roundReached);
   }
 }

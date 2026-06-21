@@ -3,6 +3,9 @@ package at.ac.tuwien.sepr.assignment.individual.entity;
 import java.time.LocalDate;
 import java.util.Objects;
 
+/**
+ * Represents a participant in an event or competition.
+ */
 public class Participant {
 
   private long id;
@@ -13,6 +16,14 @@ public class Participant {
   private LocalDate dateOfBirth;
 
 
+  /**
+   * Constructs a new Participant instance.
+   *
+   * @param id           the ID of the participant.
+   * @param horseId      the ID of the horse associated with the participant.
+   * @param name         the name of the participant.
+   * @param dateOfBirth  the date of birth of the participant.
+   */
   public Participant(Long id, Long horseId, String name, LocalDate dateOfBirth) {
     this.id = id;
     this.horseId = horseId;
@@ -21,22 +32,47 @@ public class Participant {
   }
 
 
+  /**
+   * Gets the ID of the participant.
+   *
+   * @return the ID of the participant.
+   */
   public long getId() {
     return id;
   }
 
+  /**
+   * Gets the ID of the horse associated with the participant.
+   *
+   * @return the ID of the horse associated with the participant.
+   */
   public Long getHorseId() {
     return horseId;
   }
 
+  /**
+   * Gets the name of the participant.
+   *
+   * @return the name of the participant.
+   */
   public String getName() {
     return name;
   }
 
+  /**
+   * Gets the date of birth of the participant.
+   *
+   * @return the date of birth of the participant.
+   */
   public LocalDate getDateOfBirth() {
     return dateOfBirth;
   }
 
+  /**
+   * Returns a string representation of the participant.
+   *
+   * @return a string representation of the participant.
+   */
   @Override
   public String toString() {
     return "Participant{"
@@ -45,23 +81,5 @@ public class Participant {
         + ", name='" + name + '\''
         + ", dateOfBirth=" + dateOfBirth
         + '}';
-  }
-
-  @Override
-  public boolean equals(Object o) {
-    if (this == o) {
-      return true;
-    }
-    if (o == null || getClass() != o.getClass()) {
-      return false;
-    }
-    Participant that = (Participant) o;
-    return id == that.id && Objects.equals(horseId, that.horseId) && Objects.equals(name, that.name)
-        && Objects.equals(dateOfBirth, that.dateOfBirth);
-  }
-
-  @Override
-  public int hashCode() {
-    return Objects.hash(id, horseId, name, dateOfBirth);
   }
 }

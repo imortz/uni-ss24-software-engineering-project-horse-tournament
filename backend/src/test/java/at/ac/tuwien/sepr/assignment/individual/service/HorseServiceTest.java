@@ -22,6 +22,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
+/**
+ * Tests for the HorseService class.
+ */
 @ActiveProfiles({"test", "datagen"}) // enable "test" spring profile during test execution in order to pick up configuration from application-test.yml
 @SpringBootTest
 public class HorseServiceTest extends TestBase {
@@ -29,12 +32,21 @@ public class HorseServiceTest extends TestBase {
   @Autowired
   HorseService horseService;
 
+  /**
+   * Valid horse data for testing.
+   */
   private static final HorseDetailDto validHorseData =
       new HorseDetailDto(null, "Lena", Sex.FEMALE, LocalDate.of(2003, 8, 19), 1.6F, 200, new BreedDto(-15, "Shetland Pony"));
 
+  /**
+   * Invalid horse data for testing (weight exceeds maximum).
+   */
   private static final HorseDetailDto
       invalidHorseData_TooHeavy = new HorseDetailDto(null, "Lena", Sex.FEMALE, LocalDate.of(2003, 8, 19), 1.6F, 3000, new BreedDto(-15, "Shetland Pony"));
 
+  /**
+   * Test to verify searching horses by breed "Wel".
+   */
   @Test
   public void searchByBreedWelFindsThreeHorses() {
     var searchDto = new HorseSearchDto(null, null, null, null, "Wel", null);
@@ -51,6 +63,9 @@ public class HorseServiceTest extends TestBase {
         );
   }
 
+  /**
+   * Test to verify searching horses by birth date between 2017 and 2018.
+   */
   @Test
   public void searchByBirthDateBetween2017And2018ReturnsFourHorses() {
     var searchDto = new HorseSearchDto(null, null,
@@ -73,23 +88,35 @@ public class HorseServiceTest extends TestBase {
                 "Welsh Cob"));
   }
 
+  /**
+   * Test to verify getting a horse by ID when the ID is invalid.
+   */
   @Test
   public void getById_whenGivenInvalidId_shouldThrow() {
     assertThrows(NotFoundException.class, () -> horseService.getById(1));
   }
 
+  /**
+   * Test to verify getting a horse by ID when the ID is valid.
+   */
   @Test
   public void getById_whenGivenValidId_shouldReturnHorse() {
     var horse = assertDoesNotThrow(() -> horseService.getById(-1));
     assertThat(horse).isEqualTo(new HorseDetailDto(-1L, "Wendy", Sex.FEMALE, LocalDate.of(2019, 8, 5), 1.40F, 380, new BreedDto(-15, "Shetland Pony")));
   }
 
+  /**
+   * Test to verify saving a horse with valid data.
+   */
   @Test
   public void save_whenGivenValidData_shouldReturnHorse() {
     var created = assertDoesNotThrow(() -> horseService.save(validHorseData));
     assertNotNull(created);
   }
 
+  /**
+   * Test to verify saving a horse with weight exceeding the maximum allowed.
+   */
   @Test
   public void save_whenGivenTooBigWeight_shouldThrow() {
     assertThrows(ValidationException.class, () -> horseService.save(invalidHorseData_TooHeavy));

@@ -8,10 +8,26 @@ import java.util.List;
  * back to the user, when the given data did not pass a certain kind of checks.
  */
 public abstract class ErrorListException extends Exception {
+  /**
+   * list of errors
+   */
   private final List<String> errors;
+  /**
+   * message summary
+   */
   private final String messageSummary;
+  /**
+   * error list descriptor
+   */
   private final String errorListDescriptor;
 
+  /**
+   * Constructor for error list exception
+   *
+   * @param errorListDescriptor error list descriptor
+   * @param messageSummary      message summary
+   * @param errors              errors
+   */
   public ErrorListException(String errorListDescriptor, String messageSummary, List<String> errors) {
     super(messageSummary);
     this.errorListDescriptor = errorListDescriptor;
@@ -31,10 +47,20 @@ public abstract class ErrorListException extends Exception {
         .formatted(messageSummary, errorListDescriptor, String.join(", ", errors));
   }
 
+  /**
+   * Returns summary of error
+   *
+   * @return summary of error
+   */
   public String summary() {
     return messageSummary;
   }
 
+  /**
+   * Returns list of errors
+   *
+   * @return list of errors
+   */
   public List<String> errors() {
     return Collections.unmodifiableList(errors);
   }
